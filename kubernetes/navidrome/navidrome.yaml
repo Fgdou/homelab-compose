@@ -18,8 +18,8 @@ spec:
         - name: navidrome
           image: deluan/navidrome:0.64.2@sha256:38dc2727bfcfd5ede290f8ada114fc90368146f265ae4701ddddbcbe2a44ee52
           env:
-            - { name: ND_REVERSEPROXYWHITELIST, value: 0.0.0.0/0 }
-            - { name: ND_REVERSEPROXYUSERHEADER, value: X-authentik-username }
+            - { name: ND_EXTAUTH_TRUSTEDSOURCES, value: 10.42.0.0/16 }   # pod network (Traefik)
+            - { name: ND_EXTAUTH_USERHEADER, value: X-authentik-username }
             - { name: ND_ENABLESHARING, value: "true" }
           envFrom:
             - secretRef: { name: navidrome }   # ND_LASTFM_*
@@ -49,6 +49,17 @@ spec:
   ports:
     - { name: http, port: 4533, targetPort: 4533 }
 ---
+# The bypass routes must not accept a client-sent user header: Navidrome would log in without a password.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-authentik-headers
+  namespace: navidrome
+spec:
+  headers:
+    customRequestHeaders:
+      X-authentik-username: ""   # empty = remove the header
+---
 # Two routes: Subsonic API and shares bypass authentik, the rest goes through it.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -64,4 +75,5 @@ spec:
       services: [{ name: navidrome, port: 4533 }]
     - match: Host(`music.fgdou.ovh`) && (PathPrefix(`/share`) || PathPrefix(`/rest`))
       kind: Rule
+      middlewares: [{ name: strip-authentik-headers }]
       services: [{ name: navidrome, port: 4533 }]
