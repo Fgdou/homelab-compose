@@ -64,5 +64,5 @@ spec:
   routes:
     - match: Host(`aurral.fgdou.ovh`)
       kind: Rule
-      middlewares: [{ name: authentik, namespace: authentik }]
+      middlewares: [{ name: lan-only, namespace: kube-system }]   # until the first run is done: onboarding has no login. Then OIDC, no middleware
       services: [{ name: aurral, port: 3001 }]
