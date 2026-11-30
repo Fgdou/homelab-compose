@@ -21,6 +21,8 @@ spec:
             - { name: ND_REVERSEPROXYWHITELIST, value: 0.0.0.0/0 }
             - { name: ND_REVERSEPROXYUSERHEADER, value: X-authentik-username }
             - { name: ND_ENABLESHARING, value: "true" }
+          envFrom:
+            - secretRef: { name: navidrome }   # ND_LASTFM_*
           ports: [{ name: http, containerPort: 4533 }]
           readinessProbe:
             httpGet: { path: /ping, port: 4533 }
