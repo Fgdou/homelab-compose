@@ -26,6 +26,14 @@ spec:
             - { name: LIBRARY_FOLDER, value: /data/library }
             - { name: FILE_BROWSE_ROOTS, value: "/data,/music" }   # /music is not under /data: not selectable in the UI otherwise
             - { name: AURRAL_PUBLIC_URL, value: "https://aurral.fgdou.ovh" }
+            - { name: OIDC_ENABLED, value: "true" }   # authentik/blueprints/aurral.yaml
+            - { name: OIDC_ISSUER, value: "https://auth.fgdou.ovh/application/o/aurral/" }
+            - { name: OIDC_CLIENT_ID, value: aurral }
+            - { name: OIDC_REDIRECT_URI, value: "https://aurral.fgdou.ovh/sso/callback" }
+            - { name: OIDC_GROUPS_CLAIM, value: groups }
+            - { name: OIDC_ADMIN_GROUPS, value: admin }   # authentik group -> Aurral admin, others = user
+          envFrom:
+            - secretRef: { name: aurral }   # OIDC_CLIENT_SECRET
           ports: [{ name: http, containerPort: 3001 }]
           readinessProbe:
             httpGet: { path: /api/health/live, port: 3001 }
@@ -62,7 +70,6 @@ metadata:
 spec:
   entryPoints: [websecure]
   routes:
-    - match: Host(`aurral.fgdou.ovh`)
+    - match: Host(`aurral.fgdou.ovh`)   # no forward-auth: Aurral does its own OIDC, /rest = Subsonic API
       kind: Rule
-      middlewares: [{ name: lan-only, namespace: kube-system }]   # until the first run is done: onboarding has no login. Then OIDC, no middleware
       services: [{ name: aurral, port: 3001 }]
