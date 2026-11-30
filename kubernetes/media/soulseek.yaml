@@ -86,7 +86,7 @@ kind: Deployment
 metadata:
   name: soularr
 spec:
-  replicas: 1
+  replicas: 0   # disabled 2026-11-30: aurral does the soulseek downloads (1 = re-enable)
   revisionHistoryLimit: 2   # old ReplicaSets kept for rollout undo (rollback = git revert here)
   strategy: { type: Recreate }
   selector:
