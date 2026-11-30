@@ -297,3 +297,57 @@ spec:
   volumeName: media-cross-seed
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media-aurral
+spec:
+  storageClassName: data
+  capacity: { storage: 1Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  local: { path: /data/aurral }   # database, settings, caches
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aurral
+  namespace: media
+spec:
+  storageClassName: data
+  volumeName: media-aurral
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media-aurral-library
+spec:
+  storageClassName: films
+  capacity: { storage: 1Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  local: { path: /films/aurral }   # library/ + staging/, losable; also navidrome-aurral
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aurral-library
+  namespace: media
+spec:
+  storageClassName: films
+  volumeName: media-aurral-library
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }

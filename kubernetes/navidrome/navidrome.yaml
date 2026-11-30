@@ -33,11 +33,14 @@ spec:
           volumeMounts:
             - { name: data, mountPath: /data }
             - { name: music, mountPath: /music, readOnly: true }
+            - { name: aurral, mountPath: /aurral, readOnly: true }   # second library: /aurral/library
       volumes:
         - name: data
           persistentVolumeClaim: { claimName: data }
         - name: music
           persistentVolumeClaim: { claimName: music }
+        - name: aurral
+          persistentVolumeClaim: { claimName: aurral }
 ---
 apiVersion: v1
 kind: Service

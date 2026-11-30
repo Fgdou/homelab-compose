@@ -1,0 +1,68 @@
+# Trial next to lidarr/soularr/musiseerr: the lidarr library is read-only, Aurral downloads to /films/aurral.
+# UI settings (in the DB, not here): Library > read-only folder /music; Downloads > slskd http://slskd:5030,
+# yt-dlp staging path /data/staging (default /config/_staging is on /data, i.e. md0 + restic). Keep Connect off.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aurral
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2   # old ReplicaSets kept for rollout undo (rollback = git revert here)
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: aurral }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: aurral }
+    spec:
+      enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
+      securityContext: { runAsUser: 1000, runAsGroup: 1000 }   # non-root: the entrypoint skips its chown/setpriv
+      containers:
+        - name: aurral
+          image: ghcr.io/lklynet/aurral:3.2.0@sha256:1228274c5d80bd090733ebcae0979c18ffb7487b44a648c5e56a72285fd76374
+          imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
+          env:
+            - { name: TZ, value: Europe/Paris }
+            - { name: LIBRARY_FOLDER, value: /data/library }
+            - { name: FILE_BROWSE_ROOTS, value: "/data,/music" }   # /music is not under /data: not selectable in the UI otherwise
+            - { name: AURRAL_PUBLIC_URL, value: "https://aurral.fgdou.ovh" }
+          ports: [{ name: http, containerPort: 3001 }]
+          readinessProbe:
+            httpGet: { path: /api/health/live, port: 3001 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 20m, memory: 256Mi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: library, mountPath: /data }
+            - { name: music, mountPath: /music, readOnly: true }
+            - { name: slskd, mountPath: /app/downloads, subPath: downloads }   # same path as in slskd; rw: files are moved out
+      volumes:
+        - { name: config, persistentVolumeClaim: { claimName: aurral } }
+        - { name: library, persistentVolumeClaim: { claimName: aurral-library } }
+        - { name: music, persistentVolumeClaim: { claimName: music } }
+        - { name: slskd, persistentVolumeClaim: { claimName: slskd } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aurral
+  namespace: media
+spec:
+  selector: { app.kubernetes.io/name: aurral }
+  ports:
+    - { name: http, port: 3001, targetPort: 3001 }
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: aurral
+  namespace: media
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: Host(`aurral.fgdou.ovh`)
+      kind: Rule
+      middlewares: [{ name: authentik, namespace: authentik }]
+      services: [{ name: aurral, port: 3001 }]

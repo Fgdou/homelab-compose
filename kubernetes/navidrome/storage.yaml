@@ -53,3 +53,30 @@ spec:
   volumeName: navidrome-music
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: navidrome-aurral
+spec:
+  storageClassName: films
+  capacity: { storage: 1Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  local: { path: /films/aurral }   # Aurral's library/ (media-aurral-library PV)
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aurral
+  namespace: navidrome
+spec:
+  storageClassName: films
+  volumeName: navidrome-aurral
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }

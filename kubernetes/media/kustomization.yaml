@@ -6,6 +6,7 @@ resources:
   - secrets.yaml
   - arr.yaml
   - soulseek.yaml
+  - aurral.yaml
   - exportarr.yaml
   - cross-seed.yaml
   - qbit-manage.yaml
