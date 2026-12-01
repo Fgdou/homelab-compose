@@ -382,7 +382,7 @@ kind: Deployment
 metadata:
   name: lidarr
 spec:
-  replicas: 1
+  replicas: 0   # stopped 2026-12-01: music moved to aurral, to be removed
   revisionHistoryLimit: 2   # old ReplicaSets kept for rollout undo (rollback = git revert here)
   strategy: { type: Recreate }
   selector:
@@ -447,7 +447,7 @@ kind: Deployment
 metadata:
   name: musiseerr
 spec:
-  replicas: 1
+  replicas: 0   # stopped 2026-12-01: music moved to aurral, to be removed
   revisionHistoryLimit: 2   # old ReplicaSets kept for rollout undo (rollback = git revert here)
   selector:
     matchLabels: { app.kubernetes.io/name: musiseerr }
