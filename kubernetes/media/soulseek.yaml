@@ -40,10 +40,10 @@ spec:
             limits: { cpu: 500m }   # a search pegs 1-1.5 cores for ~30 s; capped, searches just take longer
           volumeMounts:
             - { name: app, mountPath: /app }
-            - { name: music, mountPath: /music, readOnly: true }
+            - { name: library, mountPath: /music, subPath: library, readOnly: true }   # shared folder = Aurral's library
       volumes:
         - { name: app, persistentVolumeClaim: { claimName: slskd } }
-        - { name: music, persistentVolumeClaim: { claimName: music } }
+        - { name: library, persistentVolumeClaim: { claimName: aurral-library } }
 ---
 apiVersion: v1
 kind: Service

@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: navidrome
 spec:
-  replicas: 1
+  replicas: 0   # stopped 2026-12-01: replaced by aurral (media), to be removed
   revisionHistoryLimit: 2   # old ReplicaSets kept for rollout undo (rollback = git revert here)
   strategy: { type: Recreate }
   selector:
@@ -51,32 +51,3 @@ spec:
   selector: { app.kubernetes.io/name: navidrome }
   ports:
     - { name: http, port: 4533, targetPort: 4533 }
----
-# The bypass routes must not accept a client-sent user header: Navidrome would log in without a password.
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: strip-authentik-headers
-  namespace: navidrome
-spec:
-  headers:
-    customRequestHeaders:
-      X-authentik-username: ""   # empty = remove the header
----
-# Two routes: Subsonic API and shares bypass authentik, the rest goes through it.
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
-  name: navidrome
-  namespace: navidrome
-spec:
-  entryPoints: [websecure]
-  routes:
-    - match: Host(`music.fgdou.ovh`) && !(PathPrefix(`/share/`) || PathPrefix(`/rest/`))
-      kind: Rule
-      middlewares: [{ name: authentik, namespace: authentik }]
-      services: [{ name: navidrome, port: 4533 }]
-    - match: Host(`music.fgdou.ovh`) && (PathPrefix(`/share`) || PathPrefix(`/rest`))
-      kind: Rule
-      middlewares: [{ name: strip-authentik-headers }]
-      services: [{ name: navidrome, port: 4533 }]

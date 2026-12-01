@@ -1,4 +1,4 @@
-# Trial next to lidarr/soularr/musiseerr: the lidarr library is read-only, Aurral downloads to /films/aurral.
+# Replaces navidrome + lidarr/soularr/musiseerr (2026-12-01). Library in /films/aurral; the old lidarr library (/music) is moved there.
 # UI settings (in the DB, not here): Library > read-only folder /music; Downloads > slskd http://slskd:5030,
 # yt-dlp staging path /data/staging (default /config/_staging is on /data, i.e. md0 + restic). Keep Connect off.
 apiVersion: apps/v1
@@ -25,11 +25,11 @@ spec:
             - { name: TZ, value: Europe/Paris }
             - { name: LIBRARY_FOLDER, value: /data/library }
             - { name: FILE_BROWSE_ROOTS, value: "/data,/music" }   # /music is not under /data: not selectable in the UI otherwise
-            - { name: AURRAL_PUBLIC_URL, value: "https://aurral.fgdou.ovh" }
+            - { name: AURRAL_PUBLIC_URL, value: "https://music.fgdou.ovh" }
             - { name: OIDC_ENABLED, value: "true" }   # authentik/blueprints/aurral.yaml
             - { name: OIDC_ISSUER, value: "https://auth.fgdou.ovh/application/o/aurral/" }
             - { name: OIDC_CLIENT_ID, value: aurral }
-            - { name: OIDC_REDIRECT_URI, value: "https://aurral.fgdou.ovh/sso/callback" }
+            - { name: OIDC_REDIRECT_URI, value: "https://music.fgdou.ovh/sso/callback" }
             - { name: OIDC_GROUPS_CLAIM, value: groups }
             - { name: OIDC_ADMIN_GROUPS, value: admin }   # authentik group -> Aurral admin, others = user
           envFrom:
@@ -44,7 +44,7 @@ spec:
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: library, mountPath: /data }
-            - { name: music, mountPath: /music, readOnly: true }
+            - { name: music, mountPath: /music }   # rw for the Move import (lidarr library -> /data/library), removed afterwards
             - { name: slskd, mountPath: /app/downloads, subPath: downloads }   # same path as in slskd; rw: files are moved out
       volumes:
         - { name: config, persistentVolumeClaim: { claimName: aurral } }
@@ -70,6 +70,24 @@ metadata:
 spec:
   entryPoints: [websecure]
   routes:
-    - match: Host(`aurral.fgdou.ovh`)   # no forward-auth: Aurral does its own OIDC, /rest = Subsonic API
+    # music. is the main host; /rest (Subsonic API) works on both, never redirected. No forward-auth: Aurral does its own OIDC
+    - match: Host(`music.fgdou.ovh`) || (Host(`aurral.fgdou.ovh`) && (Path(`/rest`) || PathPrefix(`/rest/`)))
       kind: Rule
+      priority: 100
       services: [{ name: aurral, port: 3001 }]
+    - match: Host(`aurral.fgdou.ovh`)
+      kind: Rule
+      priority: 50
+      middlewares: [{ name: aurral-to-music }]
+      services: [{ name: aurral, port: 3001 }]
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: aurral-to-music
+  namespace: media
+spec:
+  redirectRegex:
+    regex: ^https://aurral\.fgdou\.ovh/(.*)
+    replacement: https://music.fgdou.ovh/${1}
+    permanent: false   # 302: not cached by browsers

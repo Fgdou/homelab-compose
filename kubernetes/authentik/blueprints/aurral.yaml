@@ -20,6 +20,8 @@ entries:
       include_claims_in_id_token: true    # Aurral reads "groups" from the ID token only
       redirect_uris:
         - matching_mode: strict
+          url: https://music.fgdou.ovh/sso/callback    # the one Aurral sends (OIDC_REDIRECT_URI)
+        - matching_mode: strict
           url: https://aurral.fgdou.ovh/sso/callback
       property_mappings:
         - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
@@ -32,6 +34,6 @@ entries:
     attrs:
       name: Aurral
       provider: !KeyOf provider
-      meta_launch_url: https://aurral.fgdou.ovh/
+      meta_launch_url: https://music.fgdou.ovh/
       open_in_new_tab: true
       policy_engine_mode: any
