@@ -125,5 +125,3 @@ scrape_configs:
         labels: { instance: radarr }
       - targets: ['exportarr.media:9708']
         labels: { instance: sonarr }
-      - targets: ['exportarr.media:9709']
-        labels: { instance: lidarr }

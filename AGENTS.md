@@ -34,7 +34,7 @@ KUBECONFIG=/tmp/kc-argocd argocd app list --core
 - Validate before pushing: `kubectl kustomize <folder> >/dev/null` (full kubeconform recipe: README "Validate").
 - Commit style: short imperative subject, scoped (`projects: …`, `Phase 5.1: …`). Commit and push only when the user asks or agreed to apply.
 - Never `helm upgrade/uninstall` the bootstrap releases (openbao, external-secrets, cert-manager, argocd): Argo CD owns them, the Helm metadata is stale.
-- Changing a pod template restarts its pods. Apps with a hard dependency (e.g. musiseerr needs lidarr) crash-loop a few times when both restart together; that's expected.
+- Changing a pod template restarts its pods. Apps with a hard dependency (e.g. exportarr needs its *arr) crash-loop a few times when both restart together; that's expected.
 
 ## Conventions (see README "Conventions")
 

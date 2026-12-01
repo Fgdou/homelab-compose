@@ -1,5 +1,5 @@
-# Replaces navidrome + lidarr/soularr/musiseerr (2026-12-01). Library in /films/aurral; the old lidarr library (/music) is moved there.
-# UI settings (in the DB, not here): Library > read-only folder /music; Downloads > slskd http://slskd:5030,
+# Replaces navidrome + lidarr/soularr/musiseerr (2026-12-01). Library in /films/aurral (the old lidarr library was moved there).
+# UI settings (in the DB, not here): Downloads > slskd http://slskd:5030,
 # yt-dlp staging path /data/staging (default /config/_staging is on /data, i.e. md0 + restic). Keep Connect off.
 apiVersion: apps/v1
 kind: Deployment
@@ -24,7 +24,7 @@ spec:
           env:
             - { name: TZ, value: Europe/Paris }
             - { name: LIBRARY_FOLDER, value: /data/library }
-            - { name: FILE_BROWSE_ROOTS, value: "/data,/music" }   # /music is not under /data: not selectable in the UI otherwise
+            - { name: FILE_BROWSE_ROOTS, value: "/data" }
             - { name: AURRAL_PUBLIC_URL, value: "https://music.fgdou.ovh" }
             - { name: OIDC_ENABLED, value: "true" }   # authentik/blueprints/aurral.yaml
             - { name: OIDC_ISSUER, value: "https://auth.fgdou.ovh/application/o/aurral/" }
@@ -44,12 +44,10 @@ spec:
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: library, mountPath: /data }
-            - { name: music, mountPath: /music }   # rw for the Move import (lidarr library -> /data/library), removed afterwards
             - { name: slskd, mountPath: /app/downloads, subPath: downloads }   # same path as in slskd; rw: files are moved out
       volumes:
         - { name: config, persistentVolumeClaim: { claimName: aurral } }
         - { name: library, persistentVolumeClaim: { claimName: aurral-library } }
-        - { name: music, persistentVolumeClaim: { claimName: music } }
         - { name: slskd, persistentVolumeClaim: { claimName: slskd } }
 ---
 apiVersion: v1

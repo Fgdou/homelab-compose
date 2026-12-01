@@ -3,60 +3,6 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: media-lidarr
-spec:
-  storageClassName: data
-  capacity: { storage: 1Gi }
-  accessModes: [ReadWriteOnce]
-  persistentVolumeReclaimPolicy: Retain
-  local: { path: /data/lidarr }
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: lidarr
-  namespace: media
-spec:
-  storageClassName: data
-  volumeName: media-lidarr
-  accessModes: [ReadWriteOnce]
-  resources: { requests: { storage: 1Gi } }
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: media-soularr
-spec:
-  storageClassName: data
-  capacity: { storage: 1Gi }
-  accessModes: [ReadWriteOnce]
-  persistentVolumeReclaimPolicy: Retain
-  local: { path: /data/soularr }
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: soularr
-  namespace: media
-spec:
-  storageClassName: data
-  volumeName: media-soularr
-  accessModes: [ReadWriteOnce]
-  resources: { requests: { storage: 1Gi } }
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
   name: media-radarr
 spec:
   storageClassName: films
@@ -247,33 +193,6 @@ spec:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: media-music
-spec:
-  storageClassName: films
-  capacity: { storage: 1Gi }
-  accessModes: [ReadWriteOnce]
-  persistentVolumeReclaimPolicy: Retain
-  local: { path: /films/music }
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: music
-  namespace: media
-spec:
-  storageClassName: films
-  volumeName: media-music
-  accessModes: [ReadWriteOnce]
-  resources: { requests: { storage: 1Gi } }
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
   name: media-cross-seed
 spec:
   storageClassName: films
@@ -334,7 +253,7 @@ spec:
   capacity: { storage: 1Gi }
   accessModes: [ReadWriteOnce]
   persistentVolumeReclaimPolicy: Retain
-  local: { path: /films/aurral }   # library/ + staging/, losable; also navidrome-aurral
+  local: { path: /films/aurral }   # library/ + staging/, losable; also shared by slskd
   nodeAffinity:
     required:
       nodeSelectorTerms:

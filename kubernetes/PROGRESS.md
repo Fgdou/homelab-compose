@@ -26,7 +26,7 @@ Status: ✅ migrated · 🔄 on k3s, waiting for confirmation · ⏳ to do
 | 3.2 | gitea (+ SSH, runner) | `gitea` | `gitea.yaml` | ✅ | 2026-10-20 |
 | 3.3 | media (arr, jellyseerr, qbittorrent, slskd, soularr, musiseerr) | `media` | `torrent.yml` | ✅ | 2026-10-21 |
 | 3.3 | jellyfin | `jellyfin` | `jellyfin.yml` | ✅ | 2026-10-21 |
-| 3.3 | navidrome | `navidrome` | `navidrome.yml` | ✅ | 2026-10-21 |
+| 3.3 | navidrome (removed 2026-12-01, replaced by aurral in `media`) | - | `navidrome.yml` | ✅ | 2026-10-21 |
 | 3.4 | monitoring | `monitoring` | `monitoring.yml` | ✅ | 2026-10-21 |
 | 3.5 | postgres, adminer, pg-backups | `databases` | `postgres.yml` (`postgres-bridge.yml` removed with warracker) | ✅ | 2026-10-21 |
 | 3.5 | authentik (+ LDAP outpost) | `authentik` | `authentik.yml` | ✅ | 2026-10-21 |

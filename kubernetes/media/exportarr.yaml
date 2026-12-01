@@ -1,4 +1,4 @@
-# Prometheus metrics for radarr/sonarr/lidarr (onedr0p/exportarr): one binary, one process per app → 3 containers in one pod.
+# Prometheus metrics for radarr/sonarr (onedr0p/exportarr): one binary, one process per app → 2 containers in one pod.
 # API key + port are read from each app's config.xml (its config PVC mounted read-only, same node): no secret to sync.
 # config.xml is read at start: restart this pod after rotating an API key.
 apiVersion: apps/v1
@@ -53,30 +53,11 @@ spec:
             requests: { cpu: 5m, memory: 16Mi }
           volumeMounts:
             - { name: sonarr, mountPath: /arr, readOnly: true }
-        - name: lidarr
-          image: ghcr.io/onedr0p/exportarr:v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520
-          imagePullPolicy: IfNotPresent
-          args: [lidarr]
-          env:
-            - { name: PORT, value: "9709" }
-            - { name: URL, value: http://lidarr:8686 }
-            - { name: CONFIG, value: /arr/config/config.xml }   # lidarr's PVC holds config/ and data/
-          ports: [{ name: lidarr, containerPort: 9709 }]
-          readinessProbe:
-            httpGet: { path: /healthz, port: 9709 }
-            periodSeconds: 30
-            timeoutSeconds: 5
-          resources:
-            requests: { cpu: 5m, memory: 16Mi }
-          volumeMounts:
-            - { name: lidarr, mountPath: /arr, readOnly: true }
       volumes:
         - name: radarr
           persistentVolumeClaim: { claimName: radarr, readOnly: true }
         - name: sonarr
           persistentVolumeClaim: { claimName: sonarr, readOnly: true }
-        - name: lidarr
-          persistentVolumeClaim: { claimName: lidarr, readOnly: true }
 ---
 apiVersion: v1
 kind: Service
@@ -88,4 +69,3 @@ spec:
   ports:
     - { name: radarr, port: 9707, targetPort: 9707 }
     - { name: sonarr, port: 9708, targetPort: 9708 }
-    - { name: lidarr, port: 9709, targetPort: 9709 }
