@@ -44,10 +44,12 @@ spec:
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: library, mountPath: /data }
+            - { name: films, mountPath: /data/Download, subPath: Download, readOnly: true }   # same path as in qbittorrent; files are copied out (never hardlinked across mounts)
             - { name: slskd, mountPath: /app/downloads, subPath: downloads }   # same path as in slskd; rw: files are moved out
       volumes:
         - { name: config, persistentVolumeClaim: { claimName: aurral } }
         - { name: library, persistentVolumeClaim: { claimName: aurral-library } }
+        - { name: films, persistentVolumeClaim: { claimName: films } }
         - { name: slskd, persistentVolumeClaim: { claimName: slskd } }
 ---
 apiVersion: v1
