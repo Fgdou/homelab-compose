@@ -10,6 +10,7 @@ kubelet-arg:
   - kube-reserved=memory=512Mi
   - system-reserved=memory=1Gi
   - eviction-hard=memory.available<500Mi
+# Image retention (imageMaximumGCAge 168h): kubelet drop-in, see bootstrap/kubelet-10-image-gc.conf
 # etcd snapshots: k3s defaults (every 12 h, 5 kept) in /var/lib/rancher/k3s/server/db/snapshots
 # Pods/CoreDNS resolve through bind9 only (file content: "nameserver 10.0.0.2"). The host /etc/resolv.conf
 # (static, used by containerd for image pulls) adds 1.1.1.1 as a fallback for when bind9 is down.
