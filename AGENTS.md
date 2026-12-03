@@ -67,9 +67,13 @@ A reboot brings everything back without help:
 - `/data` and `/films` are `nofail,x-systemd.device-timeout=30s` in fstab (SSH stays reachable if a disk is missing), and
   `/etc/systemd/system/k3s.service.d/10-mounts.conf` (`RequiresMountsFor=/data /films`) keeps k3s off until both are mounted.
   The md0 array is recorded in `/etc/mdadm/mdadm.conf` (initramfs rebuilt).
-- Host DNS is **only** 10.0.0.2 = bind9 inside k3s (split-horizon: `*.fgdou.ovh` → 10.0.0.2 on the LAN). CoreDNS forwards to it.
-  Until bind9 is up, name resolution fails on the host and in pods; it's why images must be `IfNotPresent`.
-  Adding a public resolver was rejected (CoreDNS would randomly return the public IPs).
+- DNS = bind9 inside k3s at 10.0.0.2 (split-horizon: `*.fgdou.ovh` → 10.0.0.2 on the LAN). Since 2026-12-03:
+  - pods/CoreDNS: **only** 10.0.0.2, via k3s `resolv-conf: /etc/rancher/k3s/resolv.conf` (a public server there would make
+    CoreDNS randomly return the public IPs). Until bind9 is up, name resolution fails in pods.
+  - host: static `/etc/resolv.conf` = `10.0.0.2`, then `1.1.1.1` (bind9 down → refused → fallback), so containerd can still
+    pull images (e.g. a new bind9 digest). systemd-resolved is **disabled** (it stuck to 1.1.1.1 after an outage) and
+    NetworkManager has `rc-manager=unmanaged` (`/etc/NetworkManager/conf.d/90-resolv-unmanaged.conf`).
+  - images stay `IfNotPresent`: the fallback needs the internet, a reboot without it must still work.
 - Expect a few minutes of crash loops while postgres/redis/authentik come up, then `kubectl get pods -A | grep -v Running` empty
   and `kubectl -n argocd get applications` all Synced/Healthy.
 - Known harmless boot warning: initramfs `RESUME=` points at a swap device that no longer exists.
