@@ -15,9 +15,11 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: bind9
-          image: ubuntu/bind9:9.18-22.04_beta@sha256:770db6e381fa54a991b31e32496334fa9e69c322473eb95abca8a05a3d4b7739
-          env:
-            - { name: BIND9_USER, value: root }
+          image: ubuntu/bind9:9.20-26.04_stable@sha256:c5361e04a32e46560f44b7a5bb6137ae3ffe9aee6c8102a554dd104360307017
+          imagePullPolicy: IfNotPresent
+          # 9.20-26.04 is a chiselled rock (pebble, no shell) running as uid 584792 and ignoring BIND9_USER:
+          # run as root like 9.18 did (/data/bind9 is root-owned, /var/cache/bind must be writable)
+          securityContext: { runAsUser: 0, runAsGroup: 0 }
           ports:
             - { name: dns-udp, containerPort: 53, protocol: UDP }
             - { name: dns-tcp, containerPort: 53, protocol: TCP }
