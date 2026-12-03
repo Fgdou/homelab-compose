@@ -123,7 +123,7 @@ spec:
       initContainers:
         # qbm may rewrite its config: give it a writable copy instead of the read-only ConfigMap
         - name: config
-          image: ghcr.io/stuffanthings/qbit_manage:v4.15.0@sha256:f8db47d6533bac7c7f71d367545c5059d7228bcca188db1e059dbf4a693d8362
+          image: ghcr.io/stuffanthings/qbit_manage:v5.0.0@sha256:42eb8c7071f753192c7fbc55e398228fc803a25ca70f810d3fae0db3e8896c51
           imagePullPolicy: IfNotPresent
           command: [sh, -c, "cp /cm/config.yml /config/config.yml && chown -R 911:911 /config"]
           volumeMounts:
@@ -131,7 +131,7 @@ spec:
             - { name: config-yml, mountPath: /cm }
       containers:
         - name: qbit-manage
-          image: ghcr.io/stuffanthings/qbit_manage:v4.15.0@sha256:f8db47d6533bac7c7f71d367545c5059d7228bcca188db1e059dbf4a693d8362
+          image: ghcr.io/stuffanthings/qbit_manage:v5.0.0@sha256:42eb8c7071f753192c7fbc55e398228fc803a25ca70f810d3fae0db3e8896c51
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           env:
             - { name: TZ, value: Europe/Paris }
