@@ -5,5 +5,6 @@ metadata:
   name: mail-tls
 spec:
   secretName: mail-tls
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
   issuerRef: { kind: ClusterIssuer, name: letsencrypt }
   dnsNames: [fgdou.ovh, "*.fgdou.ovh"]

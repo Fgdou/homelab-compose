@@ -6,6 +6,7 @@ metadata:
   namespace: kube-system
 spec:
   secretName: wildcard-fgdou-ovh
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
   issuerRef: { kind: ClusterIssuer, name: letsencrypt }
   dnsNames: [fgdou.ovh, "*.fgdou.ovh"]
 ---
@@ -16,5 +17,6 @@ metadata:
   namespace: kube-system
 spec:
   secretName: wildcard-ciq-panier-fr
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
   issuerRef: { kind: ClusterIssuer, name: letsencrypt }
   dnsNames: [ciq-panier.fr, "*.ciq-panier.fr"]
