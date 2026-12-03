@@ -30,7 +30,7 @@ Status: **Phase 4 done** (2026-10-21) — k3s `v1.37.2+k3s1` (upgraded 2026-11-1
 ## Conventions
 
 - **Images** are pinned as `tag@sha256:digest`, to the exact image running on Docker on 2026-10-20. A trailing comment gives the app version when the tag doesn't. Exception: `projects/kustomization.yaml` `images:` (rewritten by Image Updater).
-- **Volumes**: one static `local` PV per existing folder, bound to its PVC with `volumeName` (PV name `<namespace>-<pvc>`). Classes: `data` (/data), `films` (/films), `nvme` (postgres only). Several mounts of one folder use `subPath`. Reclaim policy is always `Retain`.
+- **Volumes**: one static `local` PV per existing folder, bound to its PVC with `volumeName` (PV name `<namespace>-<pvc>`). Classes: `data` (/data), `films` (/films), `nvme` (postgres, restic cache). Several mounts of one folder use `subPath`. Reclaim policy is always `Retain`.
 - **Secrets**: one `ExternalSecret` per app, reading `kv/<namespace>/<app>` (and `kv/shared` for shared values). Property names are the env var names, used with `envFrom`.
 - **Stateful Deployments** use `strategy: Recreate`, so two pods never share a data folder.
 - **Routing**: `IngressRoute` on `websecure`; apps that had `authentik@docker` use the `authentik/authentik` Middleware.

@@ -21,7 +21,7 @@ spec:
             - { name: DOMAIN, value: https://vaultwarden.fgdou.ovh }
             - { name: SIGNUPS_ALLOWED, value: "false" }
           envFrom:
-            - secretRef: { name: vaultwarden }
+            - secretRef: { name: vaultwarden, optional: true }   # only ADMIN_TOKEN; must not block a restore while OpenBao is sealed
           ports: [{ name: http, containerPort: 80 }]
           readinessProbe:
             httpGet: { path: /alive, port: 80 }

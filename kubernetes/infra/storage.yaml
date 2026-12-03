@@ -51,3 +51,32 @@ spec:
   volumeName: infra-ddclient
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 1Gi } }
+---
+# restic cache (index + tree packs, a few GiB): shared by the backup and check CronJobs.
+# Throwaway data, so it lives on the NVMe and is not in /data (no point backing it up).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: infra-restic-cache
+spec:
+  storageClassName: nvme
+  capacity: { storage: 10Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  local: { path: /var/cache/restic }
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: restic-cache
+  namespace: infra
+spec:
+  storageClassName: nvme
+  volumeName: infra-restic-cache
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 10Gi } }

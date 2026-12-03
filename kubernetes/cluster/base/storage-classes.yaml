@@ -18,7 +18,7 @@ volumeBindingMode: WaitForFirstConsumer
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
-  name: nvme                      # NVMe root disk — postgres only (not backed up by restic)
+  name: nvme                      # NVMe root disk — postgres, restic cache (not backed up by restic)
 provisioner: kubernetes.io/no-provisioner
 reclaimPolicy: Retain
 volumeBindingMode: WaitForFirstConsumer

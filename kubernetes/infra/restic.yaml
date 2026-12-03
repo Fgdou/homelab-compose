@@ -1,6 +1,7 @@
 # Replaces lobaro/restic-backup-docker (internal cron). Same repository, same host name and path
 # (lobaro backs up /data, with the host's /data mounted at /data/Backup), so snapshots continue
 # the same series. Weekly, Sunday 02:00 UTC, keep the last 3.
+# Cache on the NVMe (PVC restic-cache) so runs don't re-download the index from S3.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -22,6 +23,7 @@ spec:
           containers:
             - name: restic
               image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              imagePullPolicy: IfNotPresent
               command: [/bin/sh, -c]
               args:
                 - |
@@ -42,4 +44,43 @@ spec:
                 - { name: cache, mountPath: /cache }
           volumes:
             - { name: data, hostPath: { path: /data, type: Directory } }
-            - { name: cache, emptyDir: {} }
+            - { name: cache, persistentVolumeClaim: { claimName: restic-cache } }
+---
+# Monthly full verification: structure + every pack downloaded and hashed (~430 GiB from S3,
+# several hours). 1st of the month 04:00 UTC; --retry-lock waits if a backup/prune holds the lock.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: restic-check
+spec:
+  schedule: "0 4 1 * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
+          restartPolicy: Never
+          nodeSelector: { kubernetes.io/hostname: nas }
+          containers:
+            - name: restic
+              image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              imagePullPolicy: IfNotPresent
+              args: [check, --read-data, --with-cache, --retry-lock, 2h]
+              env:
+                - { name: RESTIC_REPOSITORY, value: "s3:https://s3.gra.io.cloud.ovh.net/fgdou-nas-backup" }
+                - { name: RESTIC_CACHE_DIR, value: /cache }
+              envFrom:
+                - secretRef: { name: restic }
+              securityContext:
+                runAsUser: 0                   # same owner as the backup job's cache files
+              resources:
+                requests: { cpu: 100m, memory: 256Mi }
+              volumeMounts:
+                - { name: cache, mountPath: /cache }
+          volumes:
+            - { name: cache, persistentVolumeClaim: { claimName: restic-cache } }

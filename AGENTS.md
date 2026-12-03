@@ -41,7 +41,7 @@ KUBECONFIG=/tmp/kc-argocd argocd app list --core
 - **Images**: `tag@sha256:digest`, always with `imagePullPolicy: IfNotPresent` (a pod restart, reboot included, must not need DNS or a registry).
   Exception: `projects/kustomization.yaml` `images:` (mariage, todoapp), bumped by Image Updater (git write-back is broken: bump the digest by hand after a push).
 - **Storage**: static `local` PVs bound with `volumeName`, PV name `<namespace>-<pvc>`, reclaim `Retain`. Classes: `data` (/data, RAID1 md0),
-  `films` (/films, single disk), `nvme` (postgres, `/home/fgdou/postgres` on the root NVMe). `*-dynamic` classes = local-path-provisioner.
+  `films` (/films, single disk), `nvme` (root NVMe: postgres `/home/fgdou/postgres`, restic cache `/var/cache/restic`). `*-dynamic` classes = local-path-provisioner.
 - **Secrets**: one `ExternalSecret` per app reading `kv/<namespace>/<app>` (+ `kv/shared`) from OpenBao; property names = env var names (`envFrom`).
   Secret values never go in git. Add a value: `bao kv patch kv/<ns>/<app> KEY=…`, then wait for (or force) the ExternalSecret refresh.
 - `enableServiceLinks: false` on pods (service-link env vars broke actual), `readinessProbe` on every serving container.
@@ -80,7 +80,8 @@ A reboot brings everything back without help:
 
 ## Backups
 
-- restic CronJob `infra/restic` (Sun 02:00): `/data` → OVH S3 `fgdou-nas-backup`, host `nasrestic`. The Phase 0 restic snapshot is the
+- restic CronJob `infra/restic` (Sun 02:00): `/data` → OVH S3 `fgdou-nas-backup`, host `nasrestic`. `infra/restic-check`
+  (1st of the month 04:00 UTC): full `restic check --read-data` (downloads the whole repo, hours). Cache PVC `restic-cache` on the NVMe. The Phase 0 restic snapshot is the
   migration backup; don't make ad-hoc tarballs.
 - `databases/pg-backups` daily dumps to `/data` (so they're in restic). etcd snapshots: k3s default (12 h, 5 kept) in `/var/lib/rancher/k3s/server/db/snapshots` (not backed up off-host).
 
