@@ -17,7 +17,7 @@ spec:
       terminationGracePeriodSeconds: 90   # mc-server-runner --stop-duration 60s; the default 30 s killed slow saves
       containers:
         - name: minecraft
-          image: itzg/minecraft-server:latest@sha256:bb1cf73b342bdf6fa03b9d689b699bd1f8c6989f81ea07d520985eb2f18e6f30  # Paper 26.3 (VERSION env)
+          image: itzg/minecraft-server:latest@sha256:d924139adbd5c112308600274584465e6f5f82e33c0f7029523047bb4ac7e0f4  # Paper 26.3 (VERSION env)
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           stdin: true
           tty: true

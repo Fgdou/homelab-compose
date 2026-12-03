@@ -132,7 +132,7 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: postgres-exporter
-          image: quay.io/prometheuscommunity/postgres-exporter:latest@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e
+          image: quay.io/prometheuscommunity/postgres-exporter:latest@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           env:
             - { name: DATA_SOURCE_URI, value: "postgres.databases:5432/postgres?sslmode=disable" }

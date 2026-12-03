@@ -14,7 +14,7 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: firefox
-          image: lscr.io/linuxserver/firefox:latest@sha256:19dc07ce33ca47db941d00fa31671be89ceca5b958de5e9647f87184621cb41c  # 1158.0build2-1xtradeb1.2404.1-ls130
+          image: lscr.io/linuxserver/firefox:latest@sha256:022148c117d8e11f9c325ae63b5e1fc8f16e45fc7f14a3bfc3f6fafec7b672d3  # 1161.0build1-1xtradeb1.2404.1-ls141
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           ports: [{ name: http, containerPort: 3000 }]
           readinessProbe:
