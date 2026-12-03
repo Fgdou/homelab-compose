@@ -81,7 +81,7 @@ A reboot brings everything back without help:
 ## Backups
 
 - restic CronJob `infra/restic` (Sun 02:00): `/data` → OVH S3 `fgdou-nas-backup`, host `nasrestic`. `infra/restic-check`
-  (1st of the month 04:00 UTC): full `restic check --read-data` (downloads the whole repo, hours). Cache PVC `restic-cache` on the NVMe. The Phase 0 restic snapshot is the
+  (1st of the month 04:00 UTC): `restic check --read-data-subset=<month>/12` (~36 GiB, whole repo read once a year). Cache PVC `restic-cache` on the NVMe. The Phase 0 restic snapshot is the
   migration backup; don't make ad-hoc tarballs.
 - `databases/pg-backups` daily dumps to `/data` (so they're in restic). etcd snapshots: k3s default (12 h, 5 kept) in `/var/lib/rancher/k3s/server/db/snapshots` (not backed up off-host).
 

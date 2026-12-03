@@ -46,8 +46,9 @@ spec:
             - { name: data, hostPath: { path: /data, type: Directory } }
             - { name: cache, persistentVolumeClaim: { claimName: restic-cache } }
 ---
-# Monthly full verification: structure + every pack downloaded and hashed (~430 GiB from S3,
-# several hours). 1st of the month 04:00 UTC; --retry-lock waits if a backup/prune holds the lock.
+# Monthly verification: structure + 1/12 of the packs downloaded and hashed (~36 GiB from S3),
+# rotating with the month number (January = 1/12 ... December = 12/12), so every pack is read once a year.
+# 1st of the month 04:00 UTC; --retry-lock waits if a backup/prune holds the lock.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -70,7 +71,12 @@ spec:
             - name: restic
               image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
               imagePullPolicy: IfNotPresent
-              args: [check, --read-data, --with-cache, --retry-lock, 2h]
+              command: [/bin/sh, -c]
+              args:
+                - |
+                  set -e
+                  m=$(date -u +%m); m=${m#0}
+                  restic check --read-data-subset="$m/12" --with-cache --retry-lock 2h
               env:
                 - { name: RESTIC_REPOSITORY, value: "s3:https://s3.gra.io.cloud.ovh.net/fgdou-nas-backup" }
                 - { name: RESTIC_CACHE_DIR, value: /cache }
