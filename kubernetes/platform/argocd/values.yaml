@@ -1,4 +1,4 @@
-# Chart argo/argo-cd 10.18.0 (Argo CD v3.6.1)
+# Chart argo/argo-cd 10.20.4 (Argo CD v3.6.4)
 configs:
   params:
     server.insecure: true          # TLS is terminated by Traefik
