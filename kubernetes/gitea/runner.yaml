@@ -18,7 +18,7 @@ spec:
       initContainers:
         # Native sidecar (restartPolicy: Always): starts first, the runner waits for its startupProbe.
         - name: dind
-          image: docker:29.9.1-dind@sha256:3e5756e2b6dad6a5f1f5deacf0a19f9eaa2581b76ae092b2d4a118162e1d4d4e
+          image: docker:29.10.1-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
           restartPolicy: Always
           # Unix socket only, on an emptyDir shared with the runner at the same path: act_runner mounts it
           # into job containers (docker/build-push-action needs it), as it did with the host socket.

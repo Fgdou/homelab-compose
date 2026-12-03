@@ -44,7 +44,7 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: mc-router
-          image: itzg/mc-router:1.56.1@sha256:f176b4295163e99e129c00987877e07a58bf23635688c601388200f82f621123
+          image: itzg/mc-router:1.57.2@sha256:0e9817c1692885896ba1db51dbfc8f99d566644a2fbe69ccdde43c5c4108c7c8
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           args:
             - -in-kube-cluster

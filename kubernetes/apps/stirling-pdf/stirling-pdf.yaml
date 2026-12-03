@@ -17,7 +17,7 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: stirling-pdf
-          image: docker.io/stirlingtools/stirling-pdf:3.4.0-ultra-lite@sha256:3b9cba6895694dad37d3140c7e06a4ff22b30bc79a12ff076c2fedcceeb076a1
+          image: docker.io/stirlingtools/stirling-pdf:3.5.0-ultra-lite@sha256:352d0e8cbaca82ac59989875456935a33a554882f15466b5d6f93142ff9b0043
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           env:
             - { name: SECURITY_ENABLELOGIN, value: "false" }      # authentik in front; ultra-lite has no login anyway
