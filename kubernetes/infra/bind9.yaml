@@ -15,7 +15,7 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: bind9
-          image: ubuntu/bind9:9.18-22.04_beta@sha256:d31acc46a5c43c12be091ce2b49deb3a17a906cc153d9ce821966875444b9150
+          image: ubuntu/bind9:9.18-22.04_beta@sha256:770db6e381fa54a991b31e32496334fa9e69c322473eb95abca8a05a3d4b7739
           env:
             - { name: BIND9_USER, value: root }
           ports:

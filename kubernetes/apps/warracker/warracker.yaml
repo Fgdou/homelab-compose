@@ -15,7 +15,7 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: warracker
-          image: ghcr.io/sassanix/warracker/main:1.0.6@sha256:8a59ead00c8c4c6df28c1ad3abd5d6de72cb2bab57f294413e1492f57672170c
+          image: ghcr.io/sassanix/warracker/main:1.0.8@sha256:d5f81b2cc319ee3578dacf33d91a8b5dec93f29ad981d11465b73edc9305b9f5
           env:
             - { name: DB_HOST, value: postgres.databases }
             - { name: DB_NAME, value: warracker }

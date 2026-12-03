@@ -15,7 +15,8 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: meshcentral
-          image: meshcentral/meshcentral:1.3.1   # TODO digest (Node 24.22.1, CVE-2026-111497)
+          image: meshcentral/meshcentral:1.3.2@sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113
+          imagePullPolicy: IfNotPresent
           env:
             - { name: HOSTNAME, value: meshcentral.fgdou.ovh }
             - { name: REVERSE_PROXY, value: meshcentral.fgdou.ovh }
