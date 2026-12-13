@@ -19,7 +19,7 @@ spec:
       securityContext: { runAsUser: 1000, runAsGroup: 1000 }   # non-root: the entrypoint skips its chown/setpriv
       containers:
         - name: aurral
-          image: ghcr.io/lklynet/aurral:3.2.0@sha256:1228274c5d80bd090733ebcae0979c18ffb7487b44a648c5e56a72285fd76374
+          image: ghcr.io/lklynet/aurral:3.4.0@sha256:56e116d4b82d47b938ba0abdcc8af90cf66a9fe1e798d78edf46a4add847aed1
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           env:
             - { name: TZ, value: Europe/Paris }
