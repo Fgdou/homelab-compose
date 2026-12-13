@@ -1,0 +1,22 @@
+# Init script of every bridge: registers it with Beeper and writes /data/config.yaml, once.
+# The config holds the bridge's own tokens, so later starts need neither bbctl nor the Beeper token.
+# To regenerate (new bbctl template, lost registration): delete config.yaml in the bridge's folder, restart the pod.
+# `bbctl run` is not used: it downloads the latest CI binary at runtime, instead of a pinned image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bbctl-config
+data:
+  bbctl-config.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    if [[ -s /data/config.yaml ]]; then
+      echo "config.yaml exists, nothing to do"
+      exit 0
+    fi
+    umask 077
+    export HOME=/tmp BBCTL_CONFIG=/tmp/bbctl.json
+    jq -n '{environments: {prod: {access_token: env.MATRIX_ACCESS_TOKEN, bridge_data_dir: "/data"}}}' > "$BBCTL_CONFIG"
+    # "$@" = --type and --param flags, bridge name last
+    bbctl config --output /data/config.yaml.tmp "$@"
+    mv /data/config.yaml.tmp /data/config.yaml

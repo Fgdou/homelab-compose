@@ -21,7 +21,7 @@ Status: **Phase 4 done** (2026-10-21) — k3s `v1.37.2+k3s1` (upgraded 2026-11-1
 | `platform/argocd/` | Helm values + UI route | `platform-argocd` |
 | `platform/image-updater/` | Helm values + `ImageUpdater` rule (mariage, todoapp) | `platform-image-updater` |
 | `platform/local-path/` | local-path-provisioner with `data-dynamic` / `films-dynamic` | `platform-local-path` |
-| `<namespace>/` | one folder per namespace (`databases`, `authentik`, `monitoring`, `media`, `home`, `immich`, `dawarich`, `gitea`, `mail`, `nextcloud`, `projects`, `games`, `infra`, `ciq`) | same name |
+| `<namespace>/` | one folder per namespace (`databases`, `authentik`, `monitoring`, `media`, `home`, `immich`, `dawarich`, `gitea`, `mail`, `nextcloud`, `projects`, `games`, `infra`, `ciq`, `beeper`) | same name |
 | `databases/redis/` | shared Redis (no persistence) for every migrated app, split out of `databases` so it runs before Postgres (group 5) | `databases-redis` |
 | `apps/<app>/` | namespace `apps` split per app (actual, vaultwarden, trilium, mealie, lubelogger, speedtest, openwebui, firefox, meshcentral, gramps, warracker, guacamole): each folder holds the app, its PV/PVC and its ExternalSecret, so apps migrate one at a time | `apps-<app>` |
 
@@ -39,7 +39,7 @@ Status: **Phase 4 done** (2026-10-21) — k3s `v1.37.2+k3s1` (upgraded 2026-11-1
 ## Validate (no cluster needed)
 
 ```sh
-for d in cluster/* platform/* databases databases/redis authentik monitoring media home immich dawarich gitea mail nextcloud apps/* projects games infra ciq; do
+for d in cluster/* platform/* databases databases/redis authentik monitoring media home immich dawarich gitea mail nextcloud apps/* projects games infra ciq beeper; do
   [ -f $d/kustomization.yaml ] && kustomize build $d > /tmp/render-$(echo $d | tr / -).yaml
 done
 helm template authentik authentik/authentik --version 2026.8.5 -n authentik -f authentik/values.yaml > /tmp/render-chart-authentik.yaml

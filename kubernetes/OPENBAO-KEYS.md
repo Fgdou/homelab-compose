@@ -53,6 +53,7 @@ Property names are the **environment variable names the container expects** (so 
 | `kv/projects/todoapp` | `OIDC_CLIENT_SECRET` | `.env` `TODO_OIDC_SECRET` |
 | `kv/infra/restic` | `RESTIC_PASSWORD` | `.env`, same name |
 | `kv/ciq/wordpress` | `WORDPRESS_DB_PASSWORD`, `MYSQL_PASSWORD` | hardcoded `password` in `ciq.yml` (kept) |
+| `kv/beeper/beeper` | `MATRIX_ACCESS_TOKEN` | Beeper Desktop → Settings → Help & About (full account token; only used to register a new bridge) |
 
 ## `.env` keys not imported
 
