@@ -83,33 +83,6 @@ spec:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: monitoring-json-exporter
-spec:
-  storageClassName: data
-  capacity: { storage: 1Gi }
-  accessModes: [ReadWriteOnce]
-  persistentVolumeReclaimPolicy: Retain
-  local: { path: /data/monitoring/json_exporter }
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: json-exporter
-  namespace: monitoring
-spec:
-  storageClassName: data
-  volumeName: monitoring-json-exporter
-  accessModes: [ReadWriteOnce]
-  resources: { requests: { storage: 1Gi } }
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
   name: monitoring-loki
 spec:
   storageClassName: nvme   # logs are disposable: NVMe, outside /data so not in restic
