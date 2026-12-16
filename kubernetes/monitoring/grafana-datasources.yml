@@ -1,6 +1,15 @@
-# Provisioned Grafana datasources (the Prometheus one was created in the UI and lives in grafana.db).
+# Provisioned Grafana datasources. Keep the uids: dashboards and alert rules reference them.
 apiVersion: 1
 datasources:
+  - name: prometheus
+    uid: fe3674lyqscg0b      # created in the UI before 2026-12-16, taken over by provisioning
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      httpMethod: POST
+      timeInterval: 1m
   - name: Loki
     uid: loki
     type: loki
