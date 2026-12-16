@@ -4,11 +4,11 @@ kind: PersistentVolume
 metadata:
   name: monitoring-prometheus
 spec:
-  storageClassName: data
+  storageClassName: nvme   # metrics are disposable: NVMe, outside /data so not in restic
   capacity: { storage: 1Gi }
   accessModes: [ReadWriteOnce]
   persistentVolumeReclaimPolicy: Retain
-  local: { path: /data/monitoring/prometheus }
+  local: { path: /home/fgdou/prometheus }
   nodeAffinity:
     required:
       nodeSelectorTerms:
@@ -21,7 +21,7 @@ metadata:
   name: prometheus
   namespace: monitoring
 spec:
-  storageClassName: data
+  storageClassName: nvme
   volumeName: monitoring-prometheus
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 1Gi } }

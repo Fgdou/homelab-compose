@@ -30,11 +30,11 @@ kind: PersistentVolume
 metadata:
   name: immich-database
 spec:
-  storageClassName: data
+  storageClassName: nvme   # NVMe, not in restic: Immich dumps the DB nightly to /data/immich/core/backups (restic)
   capacity: { storage: 1Gi }
   accessModes: [ReadWriteOnce]
   persistentVolumeReclaimPolicy: Retain
-  local: { path: /data/immich/db }
+  local: { path: /home/fgdou/immich-db }
   nodeAffinity:
     required:
       nodeSelectorTerms:
@@ -47,7 +47,7 @@ metadata:
   name: database
   namespace: immich
 spec:
-  storageClassName: data
+  storageClassName: nvme
   volumeName: immich-database
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 1Gi } }
