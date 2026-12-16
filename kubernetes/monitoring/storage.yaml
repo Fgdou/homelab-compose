@@ -106,3 +106,30 @@ spec:
   volumeName: monitoring-json-exporter
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: monitoring-loki
+spec:
+  storageClassName: nvme   # logs are disposable: NVMe, outside /data so not in restic
+  capacity: { storage: 1Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  local: { path: /home/fgdou/loki }
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - { key: kubernetes.io/hostname, operator: In, values: [nas] }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: loki
+  namespace: monitoring
+spec:
+  storageClassName: nvme
+  volumeName: monitoring-loki
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }

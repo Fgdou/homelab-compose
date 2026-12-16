@@ -9,6 +9,12 @@ resources:
   - ntfy.yaml
   - node-exporter.yaml
   - exporters.yaml
+  - loki.yaml
+  - alloy.yaml
 configMapGenerator:
   - name: prometheus-config
     files: [prometheus.yml]
+  - name: loki-config
+    files: [loki.yml]
+  - name: alloy-config
+    files: [config.alloy]

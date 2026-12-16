@@ -125,3 +125,12 @@ scrape_configs:
         labels: { instance: radarr }
       - targets: ['exportarr.media:9708']
         labels: { instance: sonarr }
+
+  # Zigbee2MQTT values through MQTT (monitoring/mqtt-exporter): linkquality, availability per device
+  - job_name: mqtt-exporter
+    static_configs:
+      - targets: ['mqtt-exporter:9000']
+
+  - job_name: loki
+    static_configs:
+      - targets: ['loki:3100']

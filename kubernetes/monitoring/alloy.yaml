@@ -1,0 +1,76 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: alloy
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: alloy
+rules:
+  - apiGroups: [""]
+    resources: [pods, nodes, namespaces, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: alloy
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: alloy }
+subjects:
+  - { kind: ServiceAccount, name: alloy, namespace: monitoring }
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: alloy
+spec:
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels: { app.kubernetes.io/name: alloy }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: alloy }
+    spec:
+      enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
+      serviceAccountName: alloy
+      containers:
+        - name: alloy
+          # not the -distroless variant: loki.source.journal needs libsystemd
+          image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
+          imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
+          args:
+            - run
+            - /etc/alloy/config.alloy
+            - --server.http.listen-addr=0.0.0.0:12345
+            - --storage.path=/var/lib/alloy/data   # read positions: survive restarts, no re-ingest
+            - --disable-reporting
+          env:
+            - name: HOSTNAME
+              valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+          ports:
+            - { name: http, containerPort: 12345 }
+          readinessProbe:
+            httpGet: { path: /-/ready, port: 12345 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/alloy }
+            - { name: varlog, mountPath: /var/log, readOnly: true }            # /var/log/pods + /var/log/journal
+            - { name: runjournal, mountPath: /run/log/journal, readOnly: true }
+            - { name: machine-id, mountPath: /etc/machine-id, readOnly: true }
+            - { name: state, mountPath: /var/lib/alloy/data }
+      volumes:
+        - name: config
+          configMap: { name: alloy-config }
+        - name: varlog
+          hostPath: { path: /var/log, type: Directory }
+        - name: runjournal
+          hostPath: { path: /run/log/journal, type: DirectoryOrCreate }
+        - name: machine-id
+          hostPath: { path: /etc/machine-id, type: File }
+        - name: state
+          hostPath: { path: /var/lib/alloy, type: DirectoryOrCreate }   # NVMe
