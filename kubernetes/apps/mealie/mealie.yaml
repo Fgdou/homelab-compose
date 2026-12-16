@@ -24,10 +24,8 @@ spec:
             - { name: MAX_WORKERS, value: "1" }
             - { name: WEB_CONCURRENCY, value: "1" }
             - { name: BASE_URL, value: https://mealie.fgdou.ovh }
-            - { name: SMTP_HOST, value: mail.fgdou.ovh }
-            - { name: SMTP_FROM_EMAIL, value: no-reply@fgdou.ovh }
-            - { name: SMTP_USER, value: no-reply@fgdou.ovh }
-            - { name: SMTP_AUTH_STRATEGY, value: TLS }
+            # SMTP_HOST/PORT/USER/FROM_EMAIL/PASSWORD: Secret mealie (kv/shared)
+            - { name: SMTP_AUTH_STRATEGY, value: TLS }   # STARTTLS on 587
             - { name: OIDC_AUTH_ENABLED, value: "true" }
             - { name: OIDC_SIGNUP_ENABLED, value: "true" }
             - { name: OIDC_CONFIGURATION_URL, value: https://auth.fgdou.ovh/application/o/mealie/.well-known/openid-configuration }

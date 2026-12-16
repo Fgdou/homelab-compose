@@ -10,6 +10,7 @@ Property names are the **environment variable names the container expects** (so 
 
 | Property | Source | Used by |
 |---|---|---|
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_FROM` | `mail.fgdou.ovh`, `587` (STARTTLS), `no-reply@fgdou.ovh` ×2 | apps/mealie (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM_EMAIL`), monitoring/grafana (`GF_SMTP_HOST` = host:port via template, `GF_SMTP_USER`, `GF_SMTP_FROM_ADDRESS`), authentik/authentik (`AUTHENTIK_EMAIL__HOST/PORT/USERNAME/FROM`) |
 | `SMTP_PASSWORD` | `.env` `SMTP_PASSWORD` | apps/mealie, monitoring/grafana (as `GF_SMTP_PASSWORD`), authentik/authentik (as `AUTHENTIK_EMAIL__PASSWORD`) |
 | `POSTGRES_ADMIN_PASSWORD` | `.env` `POSTGRES_ADMIN_PASSWORD` | databases/postgres + pg-backups (as `POSTGRES_PASSWORD`), monitoring/postgres-exporter (as `DATA_SOURCE_PASS`) |
 | `S3_ACCESS_KEY_ID` | hardcoded in `restic.yml` / `monitoring.yml` (`a7586b3e…`) | infra/restic, monitoring/s3-exporter (as `AWS_ACCESS_KEY_ID`) |
@@ -23,7 +24,6 @@ Property names are the **environment variable names the container expects** (so 
 | `kv/cert-manager/cloudflare` | `CLOUDFLARE_API_KEY` | `.env` `CLOUDFLARE_API_KEY` |
 | `kv/authentik/authentik` | `AUTHENTIK_SECRET_KEY` | `.env` `AUTHENTIK_SECRET_KEY` |
 | | `AUTHENTIK_POSTGRESQL__PASSWORD` | `.env` `AUTHENTIK_DB_PASSWORD` |
-| | `AUTHENTIK_EMAIL__HOST`, `__PORT`, `__USERNAME`, `__USE_TLS`, `__USE_SSL`, `__TIMEOUT`, `__FROM` | `.env`, same names (`__PASSWORD` comes from `kv/shared` `SMTP_PASSWORD`) |
 | `kv/authentik/authentik-ldap` | `AUTHENTIK_TOKEN` | `.env` `AUTHENTIK_LDAP_TOKEN` |
 | `kv/monitoring/grafana` | `GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET` | `.env` `AUTHENTIK_GRAFANA_SECRET` |
 | `kv/monitoring/jellyfin-exporter` | `JELLYFIN_EXPORTER_API_KEY` | `.env`, same name |

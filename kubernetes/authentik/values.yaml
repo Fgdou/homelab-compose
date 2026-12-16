@@ -9,6 +9,9 @@ global:
     - { name: AUTHENTIK_POSTGRESQL__USER, value: authentik }
     - { name: AUTHENTIK_POSTGRESQL__NAME, value: authentik }
     - { name: TZ, value: Europe/Paris }
+    - { name: AUTHENTIK_EMAIL__USE_TLS, value: "true" }    # STARTTLS on 587 (host/port/user/from/password: kv/shared)
+    - { name: AUTHENTIK_EMAIL__USE_SSL, value: "false" }
+    - { name: AUTHENTIK_EMAIL__TIMEOUT, value: "10" }
   volumes:
     - name: media
       persistentVolumeClaim: { claimName: media }
