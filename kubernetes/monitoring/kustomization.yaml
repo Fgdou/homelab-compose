@@ -18,3 +18,5 @@ configMapGenerator:
     files: [loki.yml]
   - name: alloy-config
     files: [config.alloy]
+  - name: grafana-datasources
+    files: [grafana-datasources.yml]

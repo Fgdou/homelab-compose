@@ -44,9 +44,12 @@ spec:
             requests: { cpu: 20m, memory: 128Mi }
           volumeMounts:
             - { name: data, mountPath: /var/lib/grafana }
+            - { name: datasources, mountPath: /etc/grafana/provisioning/datasources }
       volumes:
         - name: data
           persistentVolumeClaim: { claimName: grafana }
+        - name: datasources
+          configMap: { name: grafana-datasources }
 ---
 apiVersion: v1
 kind: Service
