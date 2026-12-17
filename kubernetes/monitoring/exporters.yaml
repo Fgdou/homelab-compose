@@ -178,7 +178,9 @@ spec:
           env:
             - { name: MQTT_ADDRESS, value: mosquitto.home }
             - { name: MQTT_TOPIC, value: "zigbee2mqtt/#" }
-            - { name: MQTT_IGNORED_TOPICS, value: "zigbee2mqtt/bridge/*" }   # fnmatch pattern, not an MQTT wildcard
+            # fnmatch patterns (comma-separated), not MQTT wildcards. All bridge topics are ignored except
+            # bridge/health (per-device leave_count / network_address_changes, every 10 min; used by the Zigbee dashboard).
+            - { name: MQTT_IGNORED_TOPICS, value: "zigbee2mqtt/bridge/[!h]*" }
             - { name: ZIGBEE2MQTT_AVAILABILITY, value: "True" }
             - { name: MQTT_CLIENT_ID, value: mqtt-exporter }
           envFrom:
