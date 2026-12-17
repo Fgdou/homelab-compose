@@ -76,6 +76,9 @@ A reboot brings everything back without help:
   - images stay `IfNotPresent`: the fallback needs the internet, a reboot without it must still work.
 - Expect a few minutes of crash loops while postgres/redis/authentik come up, then `kubectl get pods -A | grep -v Running` empty
   and `kubectl -n argocd get applications` all Synced/Healthy.
+- Shutdown: kubelet graceful node shutdown (since 2026-12-17) holds power-off up to 60 s to stop pods cleanly
+  (`bootstrap/kubelet-20-graceful-shutdown.conf` + logind `InhibitDelayMaxSec=75` in `/etc/systemd/logind.conf.d/zz-k3s-shutdown.conf`;
+  the `zz-` name must sort after Debian's `unattended-upgrades-logind-maxdelay.conf`, which sets 30 s).
 - Known harmless boot warning: initramfs `RESUME=` points at a swap device that no longer exists.
 
 ## Backups

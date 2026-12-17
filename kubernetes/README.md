@@ -57,6 +57,7 @@ Last run (2026-10-20): 22 Kustomize folders and 8 charts render; 470 resources v
 Order matters: OpenBao and External Secrets must not depend on secrets served by OpenBao.
 
 0. Host tuning (done 2026-10-20, found during Phase 3): `sudo cp bootstrap/sysctl-90-inotify.conf /etc/sysctl.d/90-inotify.conf && sudo /usr/sbin/sysctl -p /etc/sysctl.d/90-inotify.conf` — k3s + Docker exhausted root's 128 inotify instances (lubelogger crashed, Docker's containerd logged `inotify fd: too many open files`).
+   Graceful node shutdown (2026-12-17): `sudo install -m 0600 bootstrap/kubelet-20-graceful-shutdown.conf /var/lib/rancher/k3s/agent/etc/kubelet.conf.d/20-graceful-shutdown.conf`, `sudo install -D -m 0644 bootstrap/logind-zz-k3s-shutdown.conf /etc/systemd/logind.conf.d/zz-k3s-shutdown.conf && sudo systemctl kill -s HUP systemd-logind`, then restart k3s. Check: `systemd-inhibit --list` shows `kubelet ... shutdown ... delay`. Before, a power-off SIGKILLed sonarr/radarr/prowlarr/qbittorrent/nextcloud-cron after systemd's 90 s timeout.
 1. Install k3s `v1.36.5+k3s1` (done 2026-10-20; upgraded to `v1.37.2+k3s1` on 2026-11-13, see "Upgrade k3s" below):
    ```sh
    sudo mkdir -p /etc/rancher/k3s /var/lib/rancher/k3s/server/manifests /data/openbao /data/k8s /films/k8s
