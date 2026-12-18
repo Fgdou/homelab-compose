@@ -203,7 +203,8 @@ spec:
   ports:
     - { name: http, port: 9000, targetPort: 9000 }
 ---
-# Orange Livebox (192.168.1.1, upstream of the TP-Link router): real WAN download/upload (livebox_wan_rx/tx_mbits).
+# Orange Livebox (192.168.1.1, upstream of the TP-Link router): real WAN traffic. Names are inverted on this Livebox:
+# livebox_wan_tx_mbits = download, livebox_wan_rx_mbits = upload (checked 2026-12-18 with a 5.6 GB download).
 # The TP-Link (10.0.0.1) API has no WAN counters (tested 2026-12-18). README: WAN metrics drift after days of Livebox uptime.
 apiVersion: apps/v1
 kind: Deployment
