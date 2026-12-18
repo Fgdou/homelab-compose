@@ -577,31 +577,55 @@
             "type": "prometheus",
             "uid": "fe3674lyqscg0b"
           },
-          "disableTextWrap": false,
           "editorMode": "code",
-          "expr": "avg_over_time(node_hwmon_temp_celsius{sensor=\"temp1\", chip=\"pci0000:00_0000:00:18_3\"}[$__interval])",
-          "fullMetaSearch": false,
-          "includeNullMetadata": true,
-          "instant": false,
-          "legendFormat": "{{sensor}}",
+          "expr": "avg_over_time(node_hwmon_temp_celsius{chip=\"pci0000:00_0000:00:18_3\", sensor=\"temp1\"}[$__interval])",
+          "legendFormat": "CPU (Tctl)",
           "range": true,
-          "refId": "B",
-          "useBackend": false
+          "refId": "A"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "fe3674lyqscg0b"
           },
-          "disableTextWrap": false,
-          "editorMode": "builder",
-          "expr": "node_hwmon_temp_celsius{sensor=~\"temp2|temp3\"}",
-          "fullMetaSearch": false,
-          "includeNullMetadata": true,
-          "legendFormat": "{{sensor}}",
+          "editorMode": "code",
+          "expr": "node_hwmon_temp_celsius{chip=\"nvme_nvme0\", sensor=\"temp1\"}",
+          "legendFormat": "NVMe",
           "range": true,
-          "refId": "A",
-          "useBackend": false
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "node_hwmon_temp_celsius{chip=\"platform_nct6775_656\", sensor=\"temp2\"}",
+          "legendFormat": "Board CPUTIN",
+          "range": true,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "node_hwmon_temp_celsius{chip=\"platform_nct6775_656\", sensor=\"temp3\"}",
+          "legendFormat": "Board AUXTIN0",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "label_replace(smartctl_device_temperature{temperature_type=\"current\", device=~\".*ata-.*\"}, \"disk\", \"$1\", \"device\", \".*ata-(.+)\")",
+          "legendFormat": "HDD {{disk}}",
+          "range": true,
+          "refId": "E"
         }
       ],
       "title": "Temp",

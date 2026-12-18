@@ -12,6 +12,11 @@ scrape_configs:
     static_configs:
       - targets: ['node-exporter:9100']
 
+  # SMART data of the SATA disks and the NVMe (monitoring/smartctl-exporter, in node-exporter.yaml)
+  - job_name: smartctl
+    static_configs:
+      - targets: ['smartctl-exporter:9633']
+
   - job_name: authentik
     static_configs:
       - targets: ['authentik-server-metrics.authentik:9300']
