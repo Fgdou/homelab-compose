@@ -45,7 +45,8 @@ spec:
     - { name: metrics, port: 9100 }
 ---
 # SMART data (disk temperatures, health, errors) for the SATA disks and the NVMe: smartctl_device_temperature{device=...}.
-# Privileged + /dev: smartctl sends ATA/NVMe passthrough commands. by-id = stable device names (ata-ST4000VN008-..._serial).
+# Privileged: smartctl sends ATA/NVMe passthrough commands; privileged also brings the host's device nodes into /dev.
+# Only /dev/disk (udev symlinks) is mounted: a read-only /dev mount breaks /dev/termination-log. by-id = stable device names (ata-ST4000VN008-..._serial).
 # powermode-check=standby (default): a spun-down disk is skipped, never woken by a poll.
 apiVersion: apps/v1
 kind: DaemonSet
@@ -78,9 +79,9 @@ spec:
             requests: { cpu: 10m, memory: 32Mi }
             limits: { memory: 128Mi }
           volumeMounts:
-            - { name: dev, mountPath: /dev, readOnly: true }
+            - { name: dev-disk, mountPath: /dev/disk, readOnly: true }
       volumes:
-        - { name: dev, hostPath: { path: /dev } }
+        - { name: dev-disk, hostPath: { path: /dev/disk } }
 ---
 apiVersion: v1
 kind: Service
