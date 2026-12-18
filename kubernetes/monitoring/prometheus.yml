@@ -116,6 +116,14 @@ scrape_configs:
     static_configs:
       - targets: ['mqtt-exporter:9000']
 
+  # Orange Livebox (monitoring/livebox-exporter): WAN download/upload in Mbit/s. The exporter polls every 30 s;
+  # its Livebox API calls can be slow, hence the timeout.
+  - job_name: livebox-exporter
+    scrape_interval: 30s
+    scrape_timeout: 15s
+    static_configs:
+      - targets: ['livebox-exporter:8080']
+
   - job_name: loki
     static_configs:
       - targets: ['loki:3100']
