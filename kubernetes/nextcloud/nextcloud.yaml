@@ -15,7 +15,7 @@ spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
       containers:
         - name: nextcloud
-          image: nextcloud:35.0.3@sha256:8b59ac6b521409e84ae084429f1cc9e4b381aa39d836ac38f7a03e9fb913fd9f
+          image: nextcloud:35.0.4@sha256:96cdc543cdb9f211d6fbd68fc0fdc81e002fe796f053f20b4b36d8d89591be60
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           # Same as compose: wait for authentik (OIDC) before starting apache.
           # Goes through the image's entrypoint so a new image version rsyncs the code
@@ -62,7 +62,7 @@ spec:
         # `docker compose -f nextcloud.yml exec -u www-data nextcloud php cron.php`.
         # /cron.sh is the image's busybox crond running cron.php as www-data every 5 min.
         - name: cron
-          image: nextcloud:35.0.3@sha256:8b59ac6b521409e84ae084429f1cc9e4b381aa39d836ac38f7a03e9fb913fd9f
+          image: nextcloud:35.0.4@sha256:96cdc543cdb9f211d6fbd68fc0fdc81e002fe796f053f20b4b36d8d89591be60
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           command: [/cron.sh]
           env:
