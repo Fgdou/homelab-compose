@@ -571,7 +571,9 @@
         }
       ],
       "title": "Disks IO",
-      "type": "timeseries"
+      "type": "timeseries",
+      "interval": "1m",
+      "maxDataPoints": 100
     },
     {
       "datasource": {
@@ -797,7 +799,7 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "node_hwmon_temp_celsius{chip=\"nvme_nvme0\", sensor=\"temp1\"}",
+          "expr": "avg_over_time(node_hwmon_temp_celsius{chip=\"nvme_nvme0\", sensor=\"temp1\"}[$__interval])",
           "legendFormat": "NVMe",
           "range": true,
           "refId": "B"
@@ -808,7 +810,7 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZJV1ANTY\"}",
+          "expr": "avg_over_time(smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZJV1ANTY\"}[$__interval])",
           "legendFormat": "films",
           "range": true,
           "refId": "E"
@@ -819,7 +821,7 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZGY93L5M\"}",
+          "expr": "avg_over_time(smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZGY93L5M\"}[$__interval])",
           "legendFormat": "data1",
           "range": true,
           "refId": "F"
@@ -830,7 +832,7 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZGY93JPN\"}",
+          "expr": "avg_over_time(smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZGY93JPN\"}[$__interval])",
           "legendFormat": "data2",
           "range": true,
           "refId": "G"
@@ -841,7 +843,7 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "node_hwmon_temp_celsius{chip=\"platform_nct6775_656\", sensor=\"temp2\"}",
+          "expr": "avg_over_time(node_hwmon_temp_celsius{chip=\"platform_nct6775_656\", sensor=\"temp2\"}[$__interval])",
           "legendFormat": "Board CPUTIN",
           "range": true,
           "refId": "C"
@@ -852,14 +854,16 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "node_hwmon_temp_celsius{chip=\"platform_nct6775_656\", sensor=\"temp3\"}",
+          "expr": "avg_over_time(node_hwmon_temp_celsius{chip=\"platform_nct6775_656\", sensor=\"temp3\"}[$__interval])",
           "legendFormat": "Board AUXTIN0",
           "range": true,
           "refId": "D"
         }
       ],
       "title": "Temp",
-      "type": "timeseries"
+      "type": "timeseries",
+      "interval": "1m",
+      "maxDataPoints": 100
     },
     {
       "datasource": {
