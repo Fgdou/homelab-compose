@@ -622,8 +622,8 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "label_replace(smartctl_device_temperature{temperature_type=\"current\", device=~\".*ata-.*\"}, \"disk\", \"$1\", \"device\", \".*ata-(.+)\")",
-          "legendFormat": "HDD {{disk}}",
+          "expr": "label_replace(label_replace(label_replace(label_replace(smartctl_device_temperature{temperature_type=\"current\", device=~\".*ata-.*\"}, \"disk\", \"$1\", \"device\", \".*ata-(.+)\"), \"disk\", \"films\", \"device\", \".*_ZJV1ANTY\"), \"disk\", \"data1\", \"device\", \".*_ZGY93L5M\"), \"disk\", \"data2\", \"device\", \".*_ZGY93JPN\")",
+          "legendFormat": "{{disk}}",
           "range": true,
           "refId": "E"
         }
