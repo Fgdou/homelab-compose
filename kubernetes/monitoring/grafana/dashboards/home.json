@@ -364,71 +364,23 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "Bps",
+          "decimals": 1,
           "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+            "mode": "fixed",
+            "fixedColor": "text"
           },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
+                "value": null
               }
             ]
-          },
-          "unit": "Bps"
+          }
         },
         "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".* write"
-            },
-            "properties": [
-              {
-                "id": "custom.transform",
-                "value": "negative-Y"
-              }
-            ]
-          },
           {
             "matcher": {
               "id": "byRegexp",
@@ -484,19 +436,23 @@
       },
       "id": 6,
       "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "none"
-        }
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "minVizWidth": 150,
+        "minVizHeight": 60
       },
-      "pluginVersion": "13.3.2",
       "targets": [
         {
           "datasource": {
@@ -504,8 +460,8 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "sum by (disk) (\n  rate(node_disk_read_bytes_total[$__rate_interval])\n  + on (device) group_left (disk) label_replace(label_replace(label_replace(label_replace(max by (device, mountpoint) (node_filesystem_size_bytes{mountpoint=~\"/|/data|/films\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\"), \"disk\", \"system\", \"mountpoint\", \"/\"), \"disk\", \"data\", \"mountpoint\", \"/data\"), \"disk\", \"films\", \"mountpoint\", \"/films\")\n)",
-          "legendFormat": "{{disk}} read",
+          "expr": "rate(node_disk_read_bytes_total[$__rate_interval])\n+ on (device) group_left () label_replace(max by (device) (node_filesystem_size_bytes{mountpoint=\"/\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\")",
+          "legendFormat": "system read",
           "range": true,
           "refId": "A"
         },
@@ -515,14 +471,58 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
-          "expr": "sum by (disk) (\n  rate(node_disk_written_bytes_total[$__rate_interval])\n  + on (device) group_left (disk) label_replace(label_replace(label_replace(label_replace(max by (device, mountpoint) (node_filesystem_size_bytes{mountpoint=~\"/|/data|/films\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\"), \"disk\", \"system\", \"mountpoint\", \"/\"), \"disk\", \"data\", \"mountpoint\", \"/data\"), \"disk\", \"films\", \"mountpoint\", \"/films\")\n)",
-          "legendFormat": "{{disk}} write",
+          "expr": "rate(node_disk_written_bytes_total[$__rate_interval])\n+ on (device) group_left () label_replace(max by (device) (node_filesystem_size_bytes{mountpoint=\"/\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\")",
+          "legendFormat": "system write",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "rate(node_disk_read_bytes_total[$__rate_interval])\n+ on (device) group_left () label_replace(max by (device) (node_filesystem_size_bytes{mountpoint=\"/data\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\")",
+          "legendFormat": "data read",
+          "range": true,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "rate(node_disk_written_bytes_total[$__rate_interval])\n+ on (device) group_left () label_replace(max by (device) (node_filesystem_size_bytes{mountpoint=\"/data\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\")",
+          "legendFormat": "data write",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "rate(node_disk_read_bytes_total[$__rate_interval])\n+ on (device) group_left () label_replace(max by (device) (node_filesystem_size_bytes{mountpoint=\"/films\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\")",
+          "legendFormat": "films read",
+          "range": true,
+          "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "rate(node_disk_written_bytes_total[$__rate_interval])\n+ on (device) group_left () label_replace(max by (device) (node_filesystem_size_bytes{mountpoint=\"/films\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\")",
+          "legendFormat": "films write",
+          "range": true,
+          "refId": "F"
         }
       ],
       "title": "Disks IO",
-      "type": "timeseries"
+      "type": "stat"
     },
     {
       "datasource": {
@@ -531,58 +531,115 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "celsius",
+          "decimals": 0,
           "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 5,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+            "mode": "thresholds"
           },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
-                "value": 0
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
               },
               {
                 "color": "red",
-                "value": 80
+                "value": 65
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU (Tctl)"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 70
+                    },
+                    {
+                      "color": "red",
+                      "value": 85
+                    }
+                  ]
+                }
               }
             ]
           },
-          "unit": "celsius"
-        }
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NVMe"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 60
+                    },
+                    {
+                      "color": "red",
+                      "value": 70
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "films|data[0-9]+|.*_.*"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 45
+                    },
+                    {
+                      "color": "red",
+                      "value": 55
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 9,
@@ -592,19 +649,23 @@
       },
       "id": 9,
       "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "none"
-        }
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "minVizWidth": 110,
+        "minVizHeight": 60
       },
-      "pluginVersion": "13.3.2",
       "targets": [
         {
           "datasource": {
@@ -634,6 +695,39 @@
             "uid": "fe3674lyqscg0b"
           },
           "editorMode": "code",
+          "expr": "smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZJV1ANTY\"}",
+          "legendFormat": "films",
+          "range": true,
+          "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZGY93L5M\"}",
+          "legendFormat": "data1",
+          "range": true,
+          "refId": "F"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "smartctl_device_temperature{temperature_type=\"current\", device=~\".*_ZGY93JPN\"}",
+          "legendFormat": "data2",
+          "range": true,
+          "refId": "G"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
           "expr": "node_hwmon_temp_celsius{chip=\"platform_nct6775_656\", sensor=\"temp2\"}",
           "legendFormat": "Board CPUTIN",
           "range": true,
@@ -649,21 +743,10 @@
           "legendFormat": "Board AUXTIN0",
           "range": true,
           "refId": "D"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "fe3674lyqscg0b"
-          },
-          "editorMode": "code",
-          "expr": "label_replace(label_replace(label_replace(label_replace(smartctl_device_temperature{temperature_type=\"current\", device=~\".*ata-.*\"}, \"disk\", \"$1\", \"device\", \".*ata-(.+)\"), \"disk\", \"films\", \"device\", \".*_ZJV1ANTY\"), \"disk\", \"data1\", \"device\", \".*_ZGY93L5M\"), \"disk\", \"data2\", \"device\", \".*_ZGY93JPN\")",
-          "legendFormat": "{{disk}}",
-          "range": true,
-          "refId": "E"
         }
       ],
       "title": "Temp",
-      "type": "timeseries"
+      "type": "stat"
     },
     {
       "datasource": {
