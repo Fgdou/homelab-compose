@@ -571,9 +571,7 @@
         }
       ],
       "title": "Disks IO",
-      "type": "timeseries",
-      "interval": "1m",
-      "maxDataPoints": 100
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -862,8 +860,7 @@
       ],
       "title": "Temp",
       "type": "timeseries",
-      "interval": "1m",
-      "maxDataPoints": 100
+      "interval": "1m"
     },
     {
       "datasource": {
