@@ -365,10 +365,42 @@
       "fieldConfig": {
         "defaults": {
           "unit": "Bps",
-          "decimals": 1,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
           },
           "thresholds": {
             "mode": "absolute",
@@ -381,6 +413,28 @@
           }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* write"
+            },
+            "properties": [
+              {
+                "id": "custom.transform",
+                "value": "negative-Y"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byRegexp",
@@ -429,29 +483,27 @@
         ]
       },
       "gridPos": {
-        "h": 9,
+        "h": 12,
         "w": 8,
         "x": 0,
         "y": 10
       },
       "id": 6,
       "options": {
-        "reduceOptions": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
           "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+            "mean",
+            "max"
+          ]
         },
-        "orientation": "auto",
-        "textMode": "value_and_name",
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "minVizWidth": 150,
-        "minVizHeight": 60
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
       },
       "targets": [
         {
@@ -522,7 +574,7 @@
         }
       ],
       "title": "Disks IO",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -532,9 +584,42 @@
       "fieldConfig": {
         "defaults": {
           "unit": "celsius",
-          "decimals": 0,
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
           },
           "thresholds": {
             "mode": "absolute",
@@ -542,17 +627,10 @@
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 50
-              },
-              {
-                "color": "red",
-                "value": 65
               }
             ]
-          }
+          },
+          "decimals": 0
         },
         "overrides": [
           {
@@ -562,23 +640,10 @@
             },
             "properties": [
               {
-                "id": "thresholds",
+                "id": "color",
                 "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "green",
-                      "value": null
-                    },
-                    {
-                      "color": "yellow",
-                      "value": 70
-                    },
-                    {
-                      "color": "red",
-                      "value": 85
-                    }
-                  ]
+                  "fixedColor": "red",
+                  "mode": "fixed"
                 }
               }
             ]
@@ -590,23 +655,55 @@
             },
             "properties": [
               {
-                "id": "thresholds",
+                "id": "color",
                 "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "green",
-                      "value": null
-                    },
-                    {
-                      "color": "yellow",
-                      "value": 60
-                    },
-                    {
-                      "color": "red",
-                      "value": 70
-                    }
-                  ]
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "films"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "data1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "data2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-green",
+                  "mode": "fixed"
                 }
               }
             ]
@@ -614,27 +711,51 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "films|data[0-9]+|.*_.*"
+              "options": "Board .*"
             },
             "properties": [
               {
-                "id": "thresholds",
+                "id": "custom.lineStyle",
                 "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "green",
-                      "value": null
-                    },
-                    {
-                      "color": "yellow",
-                      "value": 45
-                    },
-                    {
-                      "color": "red",
-                      "value": 55
-                    }
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
                   ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Board CPUTIN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Board AUXTIN0"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "light-blue",
+                  "mode": "fixed"
                 }
               }
             ]
@@ -642,29 +763,27 @@
         ]
       },
       "gridPos": {
-        "h": 9,
+        "h": 12,
         "w": 8,
         "x": 8,
         "y": 10
       },
       "id": 9,
       "options": {
-        "reduceOptions": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
           "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+            "lastNotNull",
+            "max"
+          ]
         },
-        "orientation": "auto",
-        "textMode": "value_and_name",
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "minVizWidth": 110,
-        "minVizHeight": 60
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
       },
       "targets": [
         {
@@ -746,7 +865,7 @@
         }
       ],
       "title": "Temp",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -809,7 +928,7 @@
         }
       },
       "gridPos": {
-        "h": 9,
+        "h": 12,
         "w": 8,
         "x": 16,
         "y": 10
@@ -862,7 +981,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 19
+        "y": 22
       },
       "id": 26,
       "title": "Storage",
@@ -934,7 +1053,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 20
+        "y": 23
       },
       "id": 4,
       "options": {
@@ -1037,7 +1156,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 20
+        "y": 23
       },
       "id": 18,
       "options": {
@@ -1080,7 +1199,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 29
+        "y": 32
       },
       "id": 27,
       "title": "Backup",
@@ -1153,7 +1272,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 30
+        "y": 33
       },
       "id": 15,
       "options": {
@@ -1254,7 +1373,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 30
+        "y": 33
       },
       "id": 16,
       "options": {
@@ -1297,7 +1416,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 42
       },
       "id": 28,
       "title": "Services",
@@ -1368,7 +1487,7 @@
         "h": 9,
         "w": 6,
         "x": 0,
-        "y": 40
+        "y": 43
       },
       "id": 20,
       "options": {
@@ -1470,7 +1589,7 @@
         "h": 9,
         "w": 6,
         "x": 6,
-        "y": 40
+        "y": 43
       },
       "id": 21,
       "options": {
@@ -1577,7 +1696,7 @@
         "h": 9,
         "w": 6,
         "x": 12,
-        "y": 40
+        "y": 43
       },
       "id": 22,
       "links": [
@@ -1684,7 +1803,7 @@
         "h": 9,
         "w": 6,
         "x": 18,
-        "y": 40
+        "y": 43
       },
       "id": 23,
       "options": {
@@ -1729,7 +1848,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 49
+        "y": 52
       },
       "id": 29,
       "title": "Kube",
@@ -1797,7 +1916,7 @@
         "h": 14,
         "w": 8,
         "x": 0,
-        "y": 50
+        "y": 53
       },
       "id": 10,
       "options": {
@@ -1901,7 +2020,7 @@
         "h": 14,
         "w": 8,
         "x": 8,
-        "y": 50
+        "y": 53
       },
       "id": 13,
       "options": {
@@ -2010,7 +2129,7 @@
         "h": 14,
         "w": 8,
         "x": 16,
-        "y": 50
+        "y": 53
       },
       "id": 24,
       "options": {
