@@ -2160,7 +2160,7 @@
     }
   ],
   "preload": false,
-  "refresh": "5s",
+  "refresh": "30s",
   "schemaVersion": 42,
   "time": {
     "from": "now-7d",
