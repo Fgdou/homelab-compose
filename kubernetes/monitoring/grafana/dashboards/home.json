@@ -2040,7 +2040,7 @@
           },
           "disableTextWrap": false,
           "editorMode": "builder",
-          "expr": "sum by(namespace, pod) (max_over_time(container_memory_working_set_bytes{container!=\"\", image!=\"\"}[$__interval]))",
+          "expr": "sum by(namespace, pod) (max_over_time(container_memory_rss{container!=\"\", image!=\"\"}[$__interval]))",
           "fullMetaSearch": false,
           "includeNullMetadata": true,
           "legendFormat": "{{namespace}}/{{pod}}",
