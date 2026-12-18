@@ -718,15 +718,22 @@
             "type": "prometheus",
             "uid": "fe3674lyqscg0b"
           },
-          "disableTextWrap": false,
           "editorMode": "code",
-          "expr": "max_over_time(node_hwmon_fan_rpm[$__interval]) > 0",
-          "fullMetaSearch": false,
-          "includeNullMetadata": true,
-          "legendFormat": "{{sensor}}",
+          "expr": "max_over_time(node_hwmon_fan_rpm{chip=\"platform_nct6775_656\", sensor=\"fan2\"}[$__interval])",
+          "legendFormat": "CPU fan",
           "range": true,
-          "refId": "A",
-          "useBackend": false
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "editorMode": "code",
+          "expr": "max_over_time(node_hwmon_fan_rpm{chip=\"platform_nct6775_656\", sensor=\"fan1\"}[$__interval])",
+          "legendFormat": "Case fan",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Fan",
