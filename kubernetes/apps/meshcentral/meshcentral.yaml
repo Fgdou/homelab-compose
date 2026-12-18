@@ -13,6 +13,26 @@ spec:
       labels: { app.kubernetes.io/name: meshcentral }
     spec:
       enableServiceLinks: false   # no <SERVICE>_PORT/_HOST env vars (README: service links trap)
+      # MeshCentral tries OIDC discovery 3 times at startup, then disables SSO until the next restart
+      # (seen after the 2026-12-17 reboot: authentik answered 503). Wait for authentik first.
+      initContainers:
+        - name: wait-authentik
+          image: meshcentral/meshcentral:1.3.2@sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113
+          imagePullPolicy: IfNotPresent
+          command:
+            - node
+            - -e
+            - |
+              const url = "https://auth.fgdou.ovh/application/o/meshcentral/.well-known/openid-configuration";
+              const deadline = Date.now() + 15 * 60 * 1000;   // give up after 15 min: start anyway (no SSO)
+              (async () => {
+                while (Date.now() < deadline) {
+                  try { const r = await fetch(url); if (r.ok) { console.log("authentik ready"); return; } console.log("authentik:", r.status); }
+                  catch (e) { console.log("authentik:", e.message); }
+                  await new Promise(s => setTimeout(s, 5000));
+                }
+                console.log("authentik still down, starting without waiting");
+              })();
       containers:
         - name: meshcentral
           image: meshcentral/meshcentral:1.3.2@sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113
