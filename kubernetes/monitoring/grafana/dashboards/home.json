@@ -419,14 +419,56 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byName",
-              "options": "Write"
+              "id": "byRegexp",
+              "options": ".* write"
+            },
+            "properties": [
+              {
+                "id": "custom.transform",
+                "value": "negative-Y"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "system .*"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "red",
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "data .*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "films .*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
                   "mode": "fixed"
                 }
               }
@@ -461,30 +503,22 @@
             "type": "prometheus",
             "uid": "fe3674lyqscg0b"
           },
-          "disableTextWrap": false,
           "editorMode": "code",
-          "expr": "sum (rate(node_disk_read_bytes_total{device!~\"loop.*|ram.*|fd.*\"}[$__rate_interval]))",
-          "fullMetaSearch": false,
-          "includeNullMetadata": true,
-          "legendFormat": "Read",
+          "expr": "sum by (disk) (\n  rate(node_disk_read_bytes_total[$__rate_interval])\n  + on (device) group_left (disk) label_replace(label_replace(label_replace(label_replace(max by (device, mountpoint) (node_filesystem_size_bytes{mountpoint=~\"/|/data|/films\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\"), \"disk\", \"system\", \"mountpoint\", \"/\"), \"disk\", \"data\", \"mountpoint\", \"/data\"), \"disk\", \"films\", \"mountpoint\", \"/films\")\n)",
+          "legendFormat": "{{disk}} read",
           "range": true,
-          "refId": "A",
-          "useBackend": false
+          "refId": "A"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "fe3674lyqscg0b"
           },
-          "disableTextWrap": false,
           "editorMode": "code",
-          "expr": "sum  (\n  rate(node_disk_written_bytes_total{device!~\"loop.*|ram.*|fd.*\"}[$__rate_interval])\n)",
-          "fullMetaSearch": false,
-          "includeNullMetadata": true,
-          "legendFormat": "Write",
+          "expr": "sum by (disk) (\n  rate(node_disk_written_bytes_total[$__rate_interval])\n  + on (device) group_left (disk) label_replace(label_replace(label_replace(label_replace(max by (device, mountpoint) (node_filesystem_size_bytes{mountpoint=~\"/|/data|/films\"}) * 0, \"device\", \"$1$2\", \"device\", \"/dev/(md[0-9]+)|/dev/(.+?)p?[0-9]+\"), \"disk\", \"system\", \"mountpoint\", \"/\"), \"disk\", \"data\", \"mountpoint\", \"/data\"), \"disk\", \"films\", \"mountpoint\", \"/films\")\n)",
+          "legendFormat": "{{disk}} write",
           "range": true,
-          "refId": "B",
-          "useBackend": false
+          "refId": "B"
         }
       ],
       "title": "Disks IO",
