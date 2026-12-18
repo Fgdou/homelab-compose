@@ -1,0 +1,23 @@
+apiVersion: 1
+templates:
+  - orgId: 1
+    name: ntfy
+    template: |-
+      {{- /* Example displaying the summary and description annotations of each alert in the notification. */ -}}
+      {{- /* Edit the template name and template content as needed. */ -}}
+      {{ define "ntfy.alert" -}}
+      {{ range $index, $_ := .Alerts -}}
+        {{ template "alert.summary_and_description" . -}}
+      {{ end -}}
+      {{ end -}}
+
+      {{ define "alert.summary_and_description" }}
+        {
+          "topic": "grafana",
+          "message": "# Time\nAlerting from {{.StartsAt.Format "2006-01-02 15:04:05"}}\n# Summary\n{{.Labels.alertname}}\n# Instance\n{{ .Labels.instance }}",
+          "title": "{{ .Status | toUpper }} : {{ .Labels.alertname }}",
+          "priority": 4,
+          "click": "{{ .GeneratorURL }}",
+          "markdown": true
+        }
+      {{- end -}}

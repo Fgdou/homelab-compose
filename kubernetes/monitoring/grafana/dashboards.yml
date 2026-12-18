@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: git
+    folder: ""            # General
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false # edit in git: export the JSON from the UI, then commit
+    options:
+      path: /etc/grafana/dashboards

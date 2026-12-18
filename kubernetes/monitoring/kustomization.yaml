@@ -20,3 +20,18 @@ configMapGenerator:
     files: [config.alloy]
   - name: grafana-datasources
     files: [grafana-datasources.yml]
+  # Dashboards and alerting are read-only in the UI: edit them here (export the JSON/YAML from the UI).
+  - name: grafana-dashboards-provider
+    files: [grafana/dashboards.yml]
+  - name: grafana-dashboards
+    files:
+      - grafana/dashboards/home.json
+      - grafana/dashboards/internet.json
+      - grafana/dashboards/jellyfin.json
+      - grafana/dashboards/zigbee.json
+  - name: grafana-alerting
+    files:
+      - grafana/alerting/rules.yaml
+      - grafana/alerting/contact-points.yaml
+      - grafana/alerting/policies.yaml
+      - grafana/alerting/templates.yaml

@@ -1,0 +1,1195 @@
+{
+  "panels": [
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 13,
+      "options": {
+        "content": "**Finding the culprit** — hover the ⓘ of each panel. Each one says when it points to: 🔴 **Device at fault** · 🟠 **Router at fault** · 🟣 **Coordinator / radio at fault** · 🟢 **Normal**.  \nRule of thumb: **one device alone** = the device; **several devices of the same area at the same time** = the router between them; **everything at once** = the coordinator. Then open the Z2M frontend → *Network map* to see which router those devices hang from, and re-pair, update or replace it.",
+        "mode": "markdown"
+      },
+      "title": "",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Commands (on/off, brightness…) that got no answer.\n\n- 🔴 **Device at fault**: one device fails alone, the others around it are fine.\n- 🟠 **Router at fault**: several devices **in the same area** fail at the same moment.\n- 🟣 **Coordinator / radio at fault**: devices **everywhere** fail at the same moment.\n- 🟢 **Normal**: an isolated failure now and then.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "decimals": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 4
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (device) (count_over_time({namespace=\"home\", container=\"zigbee2mqtt\"} |~ \"Publish .* failed\" | regexp \"to '(?P<device>[^']+)' failed\" [$__auto]))",
+          "legendFormat": "{{device}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Command timeouts per device",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Total failed commands per device over the selected range.\n\n- 🔴 **Device at fault**: one device far above the others.\n- 🟠 **Router at fault**: several neighbouring devices all high.\n- Check *Failures by device and reason* to tell them apart.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "id": 2,
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (device) (count_over_time({namespace=\"home\", container=\"zigbee2mqtt\"} |~ \"Publish .* failed\" | regexp \"to '(?P<device>[^']+)' failed\" [$__range]))",
+          "legendFormat": "{{device}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Timeouts in the selected range",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fe3674lyqscg0b"
+      },
+      "description": "LQI = quality of the **last hop only** (device → its parent), 0–255.\n\n- 🟢 **Normal**: above ~100, stable.\n- 🔴 **Device at fault**: one device low or very jumpy → it is too far / badly placed (move it or add a router near it).\n- 🟠 **Router at fault**: several devices **drop at the same moment** → their parent router changed or failed.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 1,
+            "spanNulls": true
+          },
+          "max": 255,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 100
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 13
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "calcs": [
+            "min",
+            "mean",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "sortBy": "Mean",
+          "sortDesc": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "asc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "label_replace(mqtt_linkquality, \"device\", \"$1\", \"topic\", \"zigbee2mqtt_(.*)\")",
+          "legendFormat": "{{device}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Link quality (LQI, 0-255) per device",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fe3674lyqscg0b"
+      },
+      "description": "Last LQI in the range, lowest first.\n\n- 🔴 **Device at fault**: low on an **end device** → it is badly placed; move it or add a router nearby.\n- 🟠 **Router at fault**: low on a **router** → weak backbone link; everything behind it suffers.\n- 🟢 **Normal**: above ~100.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "max": 255,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 13
+      },
+      "id": 4,
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "sort(label_replace(last_over_time(mqtt_linkquality[$__range]), \"device\", \"$1\", \"topic\", \"zigbee2mqtt_(.*)\"))",
+          "instant": true,
+          "legendFormat": "{{device}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Last link quality",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fe3674lyqscg0b"
+      },
+      "description": "Online/offline (routers pinged every 10 min; end devices offline after 25 h of silence).\n\n- 🔴 **Device at fault**: one device red alone.\n- 🟠 **Router at fault**: several devices of the same area **red at the same time**, or a router itself flapping.\n- 🟣 **Coordinator / radio at fault**: everything red at once.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "grey",
+            "mode": "fixed"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "offline"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "online"
+                }
+              },
+              "type": "value"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "showValue": "never"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "label_replace(mqtt_zigbee_availability, \"device\", \"$1\", \"topic\", \"zigbee2mqtt_(.*)\")",
+          "legendFormat": "{{device}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Availability",
+      "type": "state-timeline"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Availability pings that failed (an early warning, before the device turns offline).\n\n- 🔴 **Device at fault**: one device fails pings alone.\n- 🟠 **Router at fault**: several devices behind the same router fail pings in the same time slot.\n- 🟢 **Normal**: a rare single failure (attempt 1/2 that succeeds on retry).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (device) (count_over_time({namespace=\"home\", container=\"zigbee2mqtt\"} |= \"Failed to ping\" | regexp \"Failed to ping '(?P<device>[^']+)'\" [$__auto]))",
+          "legendFormat": "{{device}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Failed availability pings per device",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Failed commands and pings, by cause.\n\n- **No response** → 🔴 **Device at fault**: the request was delivered but the device didn't answer (crashed, bad firmware, power issue).\n- **Not delivered (route)** → 🟠 **Router at fault**: the message could not reach the device. If several devices of the same area\n  have it, the router they go through is the suspect.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "0",
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not delivered (route)"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 5
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 30
+      },
+      "id": 8,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Not delivered (route)"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (device) (count_over_time({namespace=\"home\", container=\"zigbee2mqtt\"} |~ \"Publish .* failed|Failed to ping\" |= \"No ZCL response\" | regexp \"(?:to|ping) '(?P<device>[^']+)'\" [$__range]))",
+          "legendFormat": "{{device}}",
+          "queryType": "instant",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (device) (count_over_time({namespace=\"home\", container=\"zigbee2mqtt\"} |~ \"Publish .* failed|Failed to ping\" |= \"failed to send ZCL request\" | regexp \"(?:to|ping) '(?P<device>[^']+)'\" [$__range]))",
+          "legendFormat": "{{device}}",
+          "queryType": "instant",
+          "refId": "B"
+        }
+      ],
+      "title": "Failures by device and reason (selected range)",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Value #A": 2,
+              "Value #B": 1,
+              "device": 0
+            },
+            "renameByName": {
+              "Value #A": "No response",
+              "Value #B": "Not delivered (route)",
+              "device": "Device"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fe3674lyqscg0b"
+      },
+      "description": "Time since each device last sent anything (5 min precision, 7 days back).\n\n- 🟢 **Normal**: buttons and door/window contacts are quiet by nature.\n- 🔴 **Device at fault**: a **sensor** (temperature, motion…) silent for hours alone → dead battery or the device hung.\n- 🟠 **Router at fault**: **several sensors of the same area** go silent at the same time → they lost their parent router.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 3600
+              },
+              {
+                "color": "red",
+                "value": 21600
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 0,
+        "y": 39
+      },
+      "id": 9,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 20,
+        "minVizHeight": 16,
+        "namePlacement": "left",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "sort_desc(label_replace(time() - max_over_time((timestamp(increase(mqtt_message_total[10m]) > 0))[7d:5m]), \"device\", \"$1\", \"topic\", \"zigbee2mqtt_(.*)\") and on(device) label_replace(mqtt_zigbee_availability, \"device\", \"$1\", \"topic\", \"zigbee2mqtt_(.*)\"))",
+          "instant": true,
+          "legendFormat": "{{device}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Time since last message",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fe3674lyqscg0b"
+      },
+      "description": "How many times each device went offline in the range.\n\n- 🟠 **Router at fault**: a **router** high here, or its children all going offline together → the router is unstable\n  (power, firmware, overheating).\n- 🔴 **Device at fault**: an end device high alone → its battery, or its own radio.\n- 🟢 **Normal**: 0.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 6,
+        "x": 12,
+        "y": 39
+      },
+      "id": 10,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 20,
+        "minVizHeight": 16,
+        "namePlacement": "left",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "sort_desc(label_replace(ceil(changes(mqtt_zigbee_availability[$__range]) / 2), \"device\", \"$1\", \"topic\", \"zigbee2mqtt_(.*)\") > 0)",
+          "instant": true,
+          "legendFormat": "{{device}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Offline events (selected range)",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fe3674lyqscg0b"
+      },
+      "description": "Average LQI of the last day minus the same day a week earlier (needs 8 days of history).\n\n- 🟢 **Normal**: between −10 and +10.\n- 🔴 **Device at fault**: one device strongly negative → moved, or obstructed / interference near it.\n- 🟠 **Router at fault**: several devices strongly negative together → they changed parent, or their router degrades.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -40
+              },
+              {
+                "color": "green",
+                "value": -10
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 6,
+        "x": 18,
+        "y": 39
+      },
+      "id": 11,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 20,
+        "minVizHeight": 16,
+        "namePlacement": "left",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "sort(label_replace(round(avg_over_time(mqtt_linkquality[1d]) - avg_over_time(mqtt_linkquality[1d] offset 7d)), \"device\", \"$1\", \"topic\", \"zigbee2mqtt_(.*)\"))",
+          "instant": true,
+          "legendFormat": "{{device}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "LQI change vs 7 days ago",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fe3674lyqscg0b"
+      },
+      "description": "From `bridge/health` (every 10 min; counters reset when Z2M restarts).\n**Leaves** = left the network; **Address changes** = rejoined with a new address, usually after losing its parent.\n\n- 🟠 **Router at fault**: several **end devices of the same area** with address changes → the router they were attached to drops\n  them. A **router** with leaves/changes → that router itself is unstable.\n- 🔴 **Device at fault**: a single end device with changes, others nearby fine → its battery or its own radio.\n- 🟢 **Normal**: 0, or 1 now and then.\n\nNames come from a static IEEE → name map: rebuild after renaming or pairing a device.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Device"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0x00124b00292bd48a": {
+                        "index": 0,
+                        "text": "Bedroom Window (EndDevice)"
+                      },
+                      "0x00124b002933232e": {
+                        "index": 1,
+                        "text": "Bathroom Door (EndDevice)"
+                      },
+                      "0x00124b00293410bb": {
+                        "index": 2,
+                        "text": "Livingroom window (EndDevice)"
+                      },
+                      "0x00124b002a55423b": {
+                        "index": 3,
+                        "text": "guests button (EndDevice)"
+                      },
+                      "0x00124b002a5cd939": {
+                        "index": 4,
+                        "text": "Corridor motion 2 (EndDevice)"
+                      },
+                      "0x00124b002a5d879f": {
+                        "index": 5,
+                        "text": "Livingroom motion 2 (EndDevice)"
+                      },
+                      "0x00124b002a64b9df": {
+                        "index": 6,
+                        "text": "Corridor motion 1 (EndDevice)"
+                      },
+                      "0x00124b002a68a85e": {
+                        "index": 7,
+                        "text": "Bathroom Motion (EndDevice)"
+                      },
+                      "0x00124b002a68bb8c": {
+                        "index": 8,
+                        "text": "Kitchen Motion (EndDevice)"
+                      },
+                      "0x00124b002b49a125": {
+                        "index": 9,
+                        "text": "Lampes noel (Router)"
+                      },
+                      "0x00124b002b49a7d9": {
+                        "index": 10,
+                        "text": "sapin (Router)"
+                      },
+                      "0x00124b002fb3b462": {
+                        "index": 11,
+                        "text": "Bedroom Door (EndDevice)"
+                      },
+                      "0x00158d0006f99e0c": {
+                        "index": 12,
+                        "text": "Main Door (EndDevice)"
+                      },
+                      "0x00158d0007b6f094": {
+                        "index": 13,
+                        "text": "Bathroom thermometer (EndDevice)"
+                      },
+                      "0x00158d0009520c9b": {
+                        "index": 14,
+                        "text": "Linky (Router)"
+                      },
+                      "0x00158d008c746eb9": {
+                        "index": 15,
+                        "text": "water leak kitchen (EndDevice)"
+                      },
+                      "0x0c4314fffe1e2ea3": {
+                        "index": 16,
+                        "text": "Bedroom Button 1 (EndDevice)"
+                      },
+                      "0x0c4314fffe1e2ea6": {
+                        "index": 17,
+                        "text": "Bedroom Button 2 (EndDevice)"
+                      },
+                      "0x0c4314fffe52e84c": {
+                        "index": 18,
+                        "text": "Desk Button (EndDevice)"
+                      },
+                      "0x0ceff6fffe39e349": {
+                        "index": 19,
+                        "text": "Desk motion (Router)"
+                      },
+                      "0x187a3efffe3005b3": {
+                        "index": 20,
+                        "text": "Wall lights (EndDevice)"
+                      },
+                      "0x187a3efffe32439a": {
+                        "index": 21,
+                        "text": "Corridor (EndDevice)"
+                      },
+                      "0x187a3efffe326117": {
+                        "index": 22,
+                        "text": "Desk Light (EndDevice)"
+                      },
+                      "0x403059fffef00c7a": {
+                        "index": 23,
+                        "text": "Kitchen light strip (Router)"
+                      },
+                      "0x54ef4410000c3a93": {
+                        "index": 24,
+                        "text": "Luminance (EndDevice)"
+                      },
+                      "0x54ef4410000e4e85": {
+                        "index": 25,
+                        "text": "Fan plug (Router)"
+                      },
+                      "0x54ef4410013f57ff": {
+                        "index": 26,
+                        "text": "Heater bedroom (Router)"
+                      },
+                      "0x54ef44100147d9de": {
+                        "index": 27,
+                        "text": "Heater livingroom (Router)"
+                      },
+                      "0x804b50fffe537489": {
+                        "index": 28,
+                        "text": "Toilets motion (EndDevice)"
+                      },
+                      "0x842712fffe553f1f": {
+                        "index": 29,
+                        "text": "Bathroom light (EndDevice)"
+                      },
+                      "0x842712fffe581c13": {
+                        "index": 30,
+                        "text": "Toilets light (EndDevice)"
+                      },
+                      "0x8c73dafffe6a07c0": {
+                        "index": 31,
+                        "text": "kitchen table presence (Router)"
+                      },
+                      "0x8c73dafffe84ca09": {
+                        "index": 32,
+                        "text": "Sofa presence (Router)"
+                      },
+                      "0x94a081fffea7e5c6": {
+                        "index": 33,
+                        "text": "Livingroom button (EndDevice)"
+                      },
+                      "0xa4c1381f266ce429": {
+                        "index": 34,
+                        "text": "scene buttons livingroom (EndDevice)"
+                      },
+                      "0xa4c138354e0d71fc": {
+                        "index": 35,
+                        "text": "Dehumidifier (Router)"
+                      },
+                      "0xa4c1386215ce2aa4": {
+                        "index": 36,
+                        "text": "Dishwasher plug (Router)"
+                      },
+                      "0xa4c13869405cb2fa": {
+                        "index": 37,
+                        "text": "scene buttons bedroom (EndDevice)"
+                      },
+                      "0xa4c138aeb49908eb": {
+                        "index": 38,
+                        "text": "Washing machine plug (Router)"
+                      },
+                      "0xa4c138b411bddb61": {
+                        "index": 39,
+                        "text": "Server Plug (Router)"
+                      },
+                      "0xa4c138b99cd3f9f2": {
+                        "index": 40,
+                        "text": "Livingroom temperature (EndDevice)"
+                      },
+                      "0xa4c138cfa710e1e4": {
+                        "index": 41,
+                        "text": "Desk Plug (Router)"
+                      },
+                      "0xa4c138efb8095792": {
+                        "index": 42,
+                        "text": "Fridge Plug (Router)"
+                      },
+                      "0xb0c7defffee94957": {
+                        "index": 43,
+                        "text": "Bedroom lights (EndDevice)"
+                      },
+                      "0xb48931fffe3ec93f": {
+                        "index": 44,
+                        "text": "Exterior temperature (EndDevice)"
+                      },
+                      "0xd44867fffe2b1b59": {
+                        "index": 45,
+                        "text": "bedroom motion 2 (Router)"
+                      },
+                      "0xf0d1b8000013883d": {
+                        "index": 46,
+                        "text": "Hotte (Router)"
+                      },
+                      "0xf0d1b80000138b87": {
+                        "index": 47,
+                        "text": "Bedroom bulb 2 (Router)"
+                      },
+                      "0xf0d1b80000146ac6": {
+                        "index": 48,
+                        "text": "Bedroom bulb 1 (Router)"
+                      },
+                      "0xf0d1b800001d1e26": {
+                        "index": 49,
+                        "text": "Livingroom bulb 1 (Router)"
+                      },
+                      "0xf0d1b800001d2a90": {
+                        "index": 50,
+                        "text": "Livingroom bulb 2 (Router)"
+                      },
+                      "0xf4b3b1fffe5d2fd5": {
+                        "index": 51,
+                        "text": "Desk temperature (EndDevice)"
+                      },
+                      "0xf4b3b1fffe612f47": {
+                        "index": 52,
+                        "text": "Bedroom Temperature (EndDevice)"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Leaves|Address changes) \\(range\\)$"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 51
+      },
+      "id": 12,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Address changes (range)"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "round(increase(sum by (ieee) (label_replace({__name__=~\"mqtt_devices_0x[0-9a-f]+_leave_count\"}, \"ieee\", \"$1\", \"__name__\", \"mqtt_devices_(0x[0-9a-f]+)_leave_count\"))[$__range:5m]))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "round(increase(sum by (ieee) (label_replace({__name__=~\"mqtt_devices_0x[0-9a-f]+_network_address_changes\"}, \"ieee\", \"$1\", \"__name__\", \"mqtt_devices_(0x[0-9a-f]+)_network_address_changes\"))[$__range:5m]))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "sum by (ieee) (label_replace({__name__=~\"mqtt_devices_0x[0-9a-f]+_leave_count\"}, \"ieee\", \"$1\", \"__name__\", \"mqtt_devices_(0x[0-9a-f]+)_leave_count\"))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "sum by (ieee) (label_replace({__name__=~\"mqtt_devices_0x[0-9a-f]+_network_address_changes\"}, \"ieee\", \"$1\", \"__name__\", \"mqtt_devices_(0x[0-9a-f]+)_network_address_changes\"))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fe3674lyqscg0b"
+          },
+          "expr": "round(sum by (ieee) (label_replace({__name__=~\"mqtt_devices_0x[0-9a-f]+_messages_per_sec\"}, \"ieee\", \"$1\", \"__name__\", \"mqtt_devices_(0x[0-9a-f]+)_messages_per_sec\")) * 3600, 0.1)",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "title": "Leaves and network address changes (Z2M bridge/health)",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "ieee": 0
+            },
+            "renameByName": {
+              "Value #A": "Leaves (range)",
+              "Value #B": "Address changes (range)",
+              "Value #C": "Leaves since Z2M start",
+              "Value #D": "Address changes since Z2M start",
+              "Value #E": "Messages / hour",
+              "ieee": "Device"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Raw Z2M warnings/errors (heater_ noise filtered).\n\n- `No ZCL response … TIMEOUT` → 🔴 **Device at fault** (it was reached but didn't answer).\n- `failed to send ZCL request` / `APS` / `NoAck` → 🟠 **Router at fault** (the route to it failed).\n- `Busy` → 🟣 **Coordinator / radio at fault** (the adapter is overloaded).",
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 63
+      },
+      "id": 6,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{namespace=\"home\", container=\"zigbee2mqtt\"} |~ \"(?i)error|warn|failed|timeout\" !~ \"heater_\"",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "zigbee2mqtt errors and warnings",
+      "type": "logs"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 41,
+  "tags": [
+    "zigbee",
+    "home"
+  ],
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Zigbee",
+  "uid": "zigbee"
+}

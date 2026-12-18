@@ -1,0 +1,683 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: root
+      folder: root
+      interval: 1m
+      rules:
+        - uid: dg7nquoaz0wlcf
+          title: Kube CPU per pod
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fe3674lyqscg0b
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: fe3674lyqscg0b
+                disableTextWrap: false
+                editorMode: code
+                expr: sum by(namespace, pod) (rate(container_cpu_usage_seconds_total{container!=""}[10m])) / scalar(count(node_cpu_seconds_total{mode="idle"}))
+                fullMetaSearch: false
+                includeNullMetadata: true
+                interval: ""
+                intervalMs: 15000
+                legendFormat: '{{namespace}}/{{pod}}'
+                maxDataPoints: 43200
+                range: true
+                refId: A
+                useBackend: false
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.1
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ee368acpv6txce
+          panelId: 10
+          noDataState: Alerting
+          execErrState: Error
+          for: 2h
+          annotations:
+            __dashboardUid__: ee368acpv6txce
+            __panelId__: "10"
+            summary: '{{ $labels.namespace }}/{{ $labels.pod }} above 15% of total CPU for 2 hours ({{ humanizePercentage $values.B.Value }})'
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email
+        - uid: aeek8yujzk0sge
+          title: HDD Usage
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 21600
+                to: 0
+              datasourceUid: fe3674lyqscg0b
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: fe3674lyqscg0b
+                disableTextWrap: false
+                editorMode: code
+                expr: 100 - node_filesystem_avail_bytes{mountpoint=~"/films|/|/data"} / node_filesystem_size_bytes * 100
+                fullMetaSearch: false
+                includeNullMetadata: true
+                interval: ""
+                intervalMs: 15000
+                legendFormat: '{{mountpoint}}'
+                maxDataPoints: 43200
+                range: true
+                refId: A
+                useBackend: false
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: avg
+                      type: query
+                datasource:
+                    name: Expression
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 90
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: avg
+                      type: query
+                datasource:
+                    name: Expression
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ee368acpv6txce
+          panelId: 4
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            __dashboardUid__: ee368acpv6txce
+            __panelId__: "4"
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email
+        - uid: aeek9itwpvaioe
+          title: RAM
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 21600
+                to: 0
+              datasourceUid: fe3674lyqscg0b
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: fe3674lyqscg0b
+                disableTextWrap: false
+                editorMode: code
+                exemplar: false
+                expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes)
+                fullMetaSearch: false
+                includeNullMetadata: true
+                instant: false
+                interval: ""
+                intervalMs: 15000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: true
+                refId: A
+                useBackend: false
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 2.5e+10
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ee368acpv6txce
+          panelId: 3
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            __dashboardUid__: ee368acpv6txce
+            __panelId__: "3"
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email
+        - uid: feekizylk6z9ca
+          title: Failed disks
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 21600
+                to: 0
+              datasourceUid: fe3674lyqscg0b
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: fe3674lyqscg0b
+                disableTextWrap: false
+                editorMode: builder
+                expr: node_md_disks{state="failed"}
+                fullMetaSearch: false
+                includeNullMetadata: true
+                interval: ""
+                intervalMs: 15000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: true
+                refId: A
+                useBackend: false
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.5
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ee368acpv6txce
+          panelId: 18
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            __dashboardUid__: ee368acpv6txce
+            __panelId__: "18"
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email
+        - uid: eeekgxcitxuyof
+          title: Backup age
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 21600
+                to: 0
+              datasourceUid: fe3674lyqscg0b
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: fe3674lyqscg0b
+                disableTextWrap: false
+                editorMode: code
+                expr: (time() - s3_last_modified_object_date) / (3600*24)
+                fullMetaSearch: false
+                includeNullMetadata: true
+                interval: ""
+                intervalMs: 15000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: true
+                refId: A
+                useBackend: false
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 8
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ee368acpv6txce
+          panelId: 16
+          noDataState: Alerting
+          execErrState: Error
+          for: 2h
+          annotations:
+            __dashboardUid__: ee368acpv6txce
+            __panelId__: "16"
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email
+        - uid: beek84wmfh98ga
+          title: S3 storage
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fe3674lyqscg0b
+              model:
+                disableTextWrap: false
+                editorMode: builder
+                expr: s3_objects_size_sum_bytes
+                fullMetaSearch: false
+                includeNullMetadata: true
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+                useBackend: false
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1e+12
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ee368acpv6txce
+          panelId: 15
+          noDataState: Alerting
+          execErrState: Error
+          for: 2h
+          annotations:
+            __dashboardUid__: ee368acpv6txce
+            __panelId__: "15"
+            summary: S3 storage over
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email
+        - uid: eeer12p65aznkb
+          title: Availability
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 300
+                to: 0
+              datasourceUid: fe3674lyqscg0b
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: fe3674lyqscg0b
+                disableTextWrap: false
+                editorMode: builder
+                expr: probe_success
+                fullMetaSearch: false
+                includeNullMetadata: true
+                interval: ""
+                intervalMs: 15000
+                legendFormat: '{{instance}}'
+                maxDataPoints: 43200
+                range: true
+                refId: A
+                useBackend: false
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.5
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ee368acpv6txce
+          panelId: 20
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            __dashboardUid__: ee368acpv6txce
+            __panelId__: "20"
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email
+        - uid: aef2dac2nkwe8a
+          title: Certification expiration
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 3600
+                to: 0
+              datasourceUid: fe3674lyqscg0b
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: fe3674lyqscg0b
+                disableTextWrap: false
+                editorMode: code
+                exemplar: false
+                expr: max((traefik_tls_certs_not_after - time()) / (24*3600)) by (sans)
+                fullMetaSearch: false
+                includeNullMetadata: true
+                instant: false
+                interval: ""
+                intervalMs: 15000
+                legendFormat: '{{sans}}'
+                maxDataPoints: 43200
+                range: true
+                refId: A
+                useBackend: false
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 7
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ee368acpv6txce
+          panelId: 23
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            __dashboardUid__: ee368acpv6txce
+            __panelId__: "23"
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email

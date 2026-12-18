@@ -1,0 +1,21 @@
+apiVersion: 1
+contactPoints:
+    - orgId: 1
+      name: grafana-default-email
+      receivers:
+        - uid: eeek7l7tskmpsa
+          type: email
+          settings:
+            addresses: fabigoardou@gmail.com
+            singleEmail: false
+          disableResolveMessage: true
+        - uid: feme1t6ndcrnke
+          type: webhook
+          settings:
+            headers: {}
+            httpMethod: POST
+            maxAlerts: "1"
+            payload:
+                template: '{{ template "ntfy.alert" . }}'
+            url: http://ntfy/
+          disableResolveMessage: false
