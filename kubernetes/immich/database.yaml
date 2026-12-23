@@ -15,7 +15,7 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: postgres
-          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade@sha256:2f889bba4bae8f4dea738d6211339cd062a9ff59793d8eeafc820e2874c4d5ed  # 19-vectorchord1.5.0-pgvector0.8.7-upgrade: one-shot pg_upgrade 14 -> 19 into data/19, old cluster kept in data/14.bak
+          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3  # 19-vectorchord1.5.0-pgvector0.8.7; cluster in data/19 (pg_upgrade from 14 on 2026-12-23)
           imagePullPolicy: IfNotPresent
           env:
             - { name: POSTGRES_USER, value: user }
