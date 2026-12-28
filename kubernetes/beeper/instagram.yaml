@@ -31,7 +31,7 @@ spec:
             - { name: scripts, mountPath: /scripts }
       containers:
         - name: instagram
-          image: dock.mau.dev/mautrix/meta:ig-v0.2611.0@sha256:c1a5a0d4bd54cfb77d2f6dcd2924f0028118bc1e4b3f4f75158a5519c66dde0c
+          image: dock.mau.dev/mautrix/meta:ig-v0.2612.0@sha256:c9bf8446153b5bb8da52fd1180c12846069f8e68207d4c948b6365e268de090f
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           # skips /docker-run.sh, which needs root and a registration.yaml
           command: [/usr/bin/mautrix-meta, -c, /data/config.yaml]

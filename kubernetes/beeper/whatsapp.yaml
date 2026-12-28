@@ -31,7 +31,7 @@ spec:
             - { name: scripts, mountPath: /scripts }
       containers:
         - name: whatsapp
-          image: dock.mau.dev/mautrix/whatsapp:v0.2611.0@sha256:0f44d561ea591072182ea99bebd463fa8acd0af8400eb3f9c88a90a8cc569805
+          image: dock.mau.dev/mautrix/whatsapp:v0.2612.0@sha256:c67e6a70c020a17a5802befbddf3dd86d7a76741e4ee0a3d7b76aed834e812d8
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           # skips /docker-run.sh, which needs root and a registration.yaml
           command: [/usr/bin/mautrix-whatsapp, -c, /data/config.yaml]

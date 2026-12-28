@@ -31,7 +31,7 @@ spec:
             - { name: scripts, mountPath: /scripts }
       containers:
         - name: messenger
-          image: dock.mau.dev/mautrix/meta:v0.2611.0@sha256:b8928aaec0ac37ddaf5e04cded685c2503dafc3bf084737147a4d9ad342c299b
+          image: dock.mau.dev/mautrix/meta:v0.2612.0@sha256:5a996399df188c6e5cf3a1c9c9636e488d1191f13b5eb12ed443d217bb360432
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           # skips /docker-run.sh, which needs root and a registration.yaml
           command: [/usr/bin/mautrix-meta, -c, /data/config.yaml]

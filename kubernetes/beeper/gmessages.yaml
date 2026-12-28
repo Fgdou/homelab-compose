@@ -31,7 +31,7 @@ spec:
             - { name: scripts, mountPath: /scripts }
       containers:
         - name: gmessages
-          image: dock.mau.dev/mautrix/gmessages:v0.2611.0@sha256:1e1fc8032e240f2eadc5303a6da3349aac541d47d50f41d80c0bbd9ac0266306
+          image: dock.mau.dev/mautrix/gmessages:v0.2612.0@sha256:41bc790326f43adc3a074b20ee42e4a01cd94dba5cbc51e4a830de13f8a6e7e1
           imagePullPolicy: IfNotPresent   # digest-pinned: no registry/DNS needed at boot
           # skips /docker-run.sh, which needs root and a registration.yaml
           command: [/usr/bin/mautrix-gmessages, -c, /data/config.yaml]
